@@ -615,29 +615,36 @@
       </div>
 
       <!-- Size Guide Modal -->
-      <div id="lt-sizeguide-modal" class="hidden opacity-0 fixed inset-0 z-[90] bg-[#2B2623]/50 backdrop-blur-xs flex items-center justify-center p-4 transition-opacity duration-200">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative">
+      <div id="lt-sizeguide-modal" class="hidden opacity-0 fixed inset-0 z-[90] bg-[#2B2623]/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 transition-opacity duration-200">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-7 shadow-2xl relative">
           <button onclick="closeSizeGuide()" aria-label="Close size guide" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#FAF0EC] flex items-center justify-center text-[#2B2623] hover:bg-[#D9776C] hover:text-white transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
-          <h3 class="font-serif-display text-2xl font-bold text-[#2B2623]">Kids Frock Size Guide</h3>
-          <p class="text-xs text-[#7A6F67] mt-1 mb-4">Measurements in inches for ages 1 to 10 years. When between sizes, we recommend sizing up for extra twirl room!</p>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#D9776C]">Little Town — Cuteness with Clothing</span>
+          <h3 class="font-serif-display text-2xl font-bold text-[#2B2623] mt-0.5">Kids Frock Size Chart</h3>
+          <p class="text-xs text-[#7A6F67] mt-1 mb-4">All measurements in <strong>inches</strong>. Height is measured from Shoulder to Knee.</p>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
               <thead>
                 <tr class="border-b border-[#EFE6DF] text-[#8C7E75] uppercase">
-                  <th class="py-2.5 pr-3">Age</th>
-                  <th class="py-2.5 px-3">Height</th>
-                  <th class="py-2.5 px-3">Chest</th>
-                  <th class="py-2.5 pl-3">Frock Length</th>
+                  <th class="py-2.5 pr-3">Size</th>
+                  <th class="py-2.5 px-3">Chest (in)</th>
+                  <th class="py-2.5 px-3">Waist (in)</th>
+                  <th class="py-2.5 pl-3">Height (Shoulder–Knee)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[#F4ECE6] text-[#2B2623]">
-                <tr><td class="py-2.5 pr-3 font-semibold">1–2 Years</td><td class="py-2.5 px-3">31–36"</td><td class="py-2.5 px-3">20–21"</td><td class="py-2.5 pl-3">18.5"</td></tr>
-                <tr><td class="py-2.5 pr-3 font-semibold">3–4 Years</td><td class="py-2.5 px-3">37–41"</td><td class="py-2.5 px-3">22–23"</td><td class="py-2.5 pl-3">21.5"</td></tr>
-                <tr><td class="py-2.5 pr-3 font-semibold">5–6 Years</td><td class="py-2.5 px-3">42–46"</td><td class="py-2.5 px-3">24–25"</td><td class="py-2.5 pl-3">24.5"</td></tr>
-                <tr><td class="py-2.5 pr-3 font-semibold">7–8 Years</td><td class="py-2.5 px-3">47–51"</td><td class="py-2.5 px-3">26–27"</td><td class="py-2.5 pl-3">27.5"</td></tr>
-                <tr><td class="py-2.5 pr-3 font-semibold">9–10 Years</td><td class="py-2.5 px-3">52–56"</td><td class="py-2.5 px-3">28–29"</td><td class="py-2.5 pl-3">30.5"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">6–12M</td><td class="py-2 px-3">19"</td><td class="py-2 px-3">18"</td><td class="py-2 pl-3">14"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">12–18M</td><td class="py-2 px-3">20"</td><td class="py-2 px-3">19"</td><td class="py-2 pl-3">16"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">18–24M</td><td class="py-2 px-3">21"</td><td class="py-2 px-3">20"</td><td class="py-2 pl-3">18"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">2–3Y</td><td class="py-2 px-3">22"</td><td class="py-2 px-3">21"</td><td class="py-2 pl-3">19"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">3–4Y</td><td class="py-2 px-3">23"</td><td class="py-2 px-3">22"</td><td class="py-2 pl-3">21"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">4–5Y</td><td class="py-2 px-3">24"</td><td class="py-2 px-3">23"</td><td class="py-2 pl-3">24"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">5–6Y</td><td class="py-2 px-3">25"</td><td class="py-2 px-3">24"</td><td class="py-2 pl-3">25"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">6–8Y</td><td class="py-2 px-3">27"</td><td class="py-2 px-3">25"</td><td class="py-2 pl-3">27"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">8–10Y</td><td class="py-2 px-3">29.5"</td><td class="py-2 px-3">27"</td><td class="py-2 pl-3">30"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">10–12Y</td><td class="py-2 px-3">31"</td><td class="py-2 px-3">28"</td><td class="py-2 pl-3">32"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">12–14</td><td class="py-2 px-3">32.5"</td><td class="py-2 px-3">29"</td><td class="py-2 pl-3">34"</td></tr>
               </tbody>
             </table>
           </div>
