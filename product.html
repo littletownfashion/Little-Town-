@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — Little Town Clothing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="page-enter bg-[#FDFBF7] text-[#2B2623]">
+
+  <!-- Top Bar -->
+  <div class="bg-[#2B2623] text-[#FDFBF7] text-[11px] sm:text-xs py-2 px-4 text-center tracking-wide">
+    <span>✨ Cuteness with Clothing • Full Lining & Soft High-Quality Materials • 3+ Free Courier</span>
+  </div>
+
+  <!-- Navbar -->
+  <header id="lt-navbar" class="sticky top-0 z-50 transition-all duration-300 border-b border-[#EFE6DF]/70 bg-[#FDFBF7]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-[#FAF0EC] border border-[#EEDAD3] flex items-center justify-center text-[#D9776C]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8L12 3z"/></svg>
+        </div>
+        <div>
+          <span class="font-serif-display text-xl font-bold tracking-tight text-[#2B2623] block leading-none">Little Town</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-[#8C7E75] font-semibold">Clothing</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <a href="index.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Home</a>
+        <a href="shop.html" class="text-[#D9776C] font-semibold">Shop Frocks</a>
+        <a href="about.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Our Story</a>
+        <a href="contact.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openSizeGuide()" class="hidden sm:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold text-[#6E625B] hover:bg-[#FAF0EC]">Size Guide</button>
+        <button onclick="openCart()" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#2B2623] text-white text-xs font-semibold hover:bg-[#D9776C] transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span>Bag</span>
+          <span class="lt-cart-count hidden px-1.5 py-0.5 rounded-full bg-[#D9776C] text-white text-[10px] font-bold leading-none">0</span>
+        </button>
+        <button id="lt-mobile-menu-btn" aria-label="Menu" class="md:hidden w-10 h-10 rounded-full bg-[#FAF0EC] flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="lt-mobile-menu" class="hidden md:hidden bg-[#FDFBF7] border-t border-[#EFE6DF] px-6 py-4 space-y-3 text-sm font-medium">
+      <a href="index.html" class="block">Home</a>
+      <a href="shop.html" class="block text-[#D9776C] font-semibold">Shop Frocks</a>
+      <a href="about.html" class="block">Our Story</a>
+      <a href="contact.html" class="block">Contact</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <!-- Breadcrumb -->
+    <nav class="text-xs text-[#8C7E75] mb-8 flex items-center gap-2">
+      <a href="index.html" class="hover:text-[#2B2623]">Home</a>
+      <span>/</span>
+      <a href="shop.html" class="hover:text-[#2B2623]">Shop Frocks</a>
+      <span>/</span>
+      <span id="pd-breadcrumb" class="text-[#2B2623] font-semibold">Frock</span>
+    </nav>
+
+    <!-- Product Detail Grid -->
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <!-- Image -->
+      <div class="lg:col-span-6">
+        <div class="relative aspect-[4/5] rounded-[2rem] overflow-hidden bg-[#FAF5F0] border border-[#EFE6DF] shadow-lg group">
+          <img id="pd-image" src="" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+          <span id="pd-badge" class="hidden absolute top-5 left-5 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-white/95 text-[#2B2623] shadow-sm"></span>
+        </div>
+      </div>
+
+      <!-- Details -->
+      <div class="lg:col-span-6 space-y-6">
+        <div>
+          <div class="flex items-center justify-between">
+            <span id="pd-category" class="text-xs font-semibold uppercase tracking-[0.2em] text-[#D9776C]"></span>
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-[#2B2623]">
+              <span class="text-[#E5A93B]">★★★★★</span>
+              <span id="pd-rating"></span>
+            </div>
+          </div>
+          <h1 id="pd-name" class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2B2623] mt-2"></h1>
+          <p id="pd-subtitle" class="text-sm text-[#7A6F67] mt-1"></p>
+        </div>
+
+        <div class="flex items-baseline gap-3">
+          <span id="pd-price" class="text-3xl font-bold text-[#2B2623]"></span>
+          <span id="pd-original-price" class="hidden text-lg text-[#A3968D] line-through"></span>
+        </div>
+
+        <p id="pd-description" class="text-sm sm:text-base text-[#5E534D] leading-relaxed"></p>
+
+        <!-- Age Selector -->
+        <div class="pt-2">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#2B2623]">Select Age (1–10 Years)</span>
+            <button onclick="openSizeGuide()" class="text-xs font-semibold text-[#D9776C] underline">View Size Guide</button>
+          </div>
+          <div id="pd-ages" class="flex flex-wrap gap-2.5"></div>
+        </div>
+
+        <!-- Quantity & Add to Bag -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <div class="inline-flex items-center justify-between sm:justify-center rounded-full bg-white border border-[#E4D8CF] px-4 py-3 sm:w-36">
+            <button id="pd-qty-minus" class="text-lg font-bold px-2 hover:text-[#D9776C]">−</button>
+            <span id="pd-qty" class="text-sm font-bold">1</span>
+            <button id="pd-qty-plus" class="text-lg font-bold px-2 hover:text-[#D9776C]">+</button>
+          </div>
+          <button id="pd-add-btn" class="flex-1 py-4 px-8 rounded-full bg-[#2B2623] text-white text-sm font-semibold shadow-lg hover:bg-[#D9776C] transition-colors">
+            Add to Bag
+          </button>
+          <button id="pd-wishlist-btn" aria-label="Save to favourites" class="w-13 h-13 px-4 py-3.5 rounded-full bg-white border border-[#E4D8CF] flex items-center justify-center hover:border-[#D9776C] transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+        </div>
+
+        <!-- Specs & Care Accordion -->
+        <div class="pt-4 border-t border-[#EFE6DF] space-y-3">
+          <div class="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-[#FAF6F2] border border-[#EFE6DF] text-xs">
+            <div>
+              <span class="text-[#8C7E75] block">Fabric</span>
+              <strong id="pd-fabric" class="text-[#2B2623]"></strong>
+            </div>
+            <div>
+              <span class="text-[#8C7E75] block">Shade</span>
+              <strong id="pd-color" class="text-[#2B2623]"></strong>
+            </div>
+          </div>
+
+          <div class="accordion-item open bg-white rounded-2xl border border-[#EFE6DF] p-4">
+            <button type="button" onclick="this.parentElement.classList.toggle('open')" class="w-full flex items-center justify-between text-sm font-semibold text-[#2B2623]">
+              <span>Care & Washing Instructions</span>
+              <span class="accordion-icon text-lg transition-transform duration-300">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner pt-2 text-xs text-[#6E625B] leading-relaxed" id="pd-care"></div>
+            </div>
+          </div>
+
+          <div class="accordion-item bg-white rounded-2xl border border-[#EFE6DF] p-4">
+            <button type="button" onclick="this.parentElement.classList.toggle('open')" class="w-full flex items-center justify-between text-sm font-semibold text-[#2B2623]">
+              <span>Delivery & Exchange (Sri Lanka)</span>
+              <span class="accordion-icon text-lg transition-transform duration-300">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner pt-2 text-xs text-[#6E625B] leading-relaxed">
+                Colombo delivery within 1–2 working days; islandwide within 2–4 working days. Free delivery on orders above LKR 5,000. 7-day easy size exchange for unworn frocks with tags.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Frocks -->
+    <section class="mt-20 pt-14 border-t border-[#EFE6DF]">
+      <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#2B2623] mb-8">You May Also Love</h2>
+      <div id="pd-related" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#2B2623] text-[#D6C7BE] pt-12 pb-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8C7E75]">
+      <p class="font-serif-display text-base text-white font-semibold">Little Town Clothing</p>
+      <div class="flex gap-6">
+        <a href="index.html" class="hover:text-white">Home</a>
+        <a href="shop.html" class="hover:text-white">Shop</a>
+        <a href="about.html" class="hover:text-white">Our Story</a>
+        <a href="contact.html" class="hover:text-white">Contact</a>
+      </div>
+      <p>© 2026 Little Town Clothing</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      const products = window.LT_PRODUCTS || [];
+      const product = products.find((p) => p.id === id) || products[0];
+      if (!product) return;
+
+      document.title = `${product.name} — Little Town Clothing`;
+      document.getElementById('pd-breadcrumb').textContent = product.name;
+      document.getElementById('pd-image').src = product.image;
+      document.getElementById('pd-image').alt = product.name;
+      document.getElementById('pd-category').textContent = `${window.getDesignCode(product)} • ${product.category}`;
+      document.getElementById('pd-name').textContent = product.name;
+      document.getElementById('pd-subtitle').textContent = product.subtitle;
+      document.getElementById('pd-rating').textContent = `${product.rating.toFixed(1)} (${product.reviews} reviews)`;
+      document.getElementById('pd-price').textContent = window.formatLKR(product.price);
+      document.getElementById('pd-description').textContent = product.description;
+      document.getElementById('pd-fabric').textContent = product.fabric;
+      document.getElementById('pd-color').textContent = product.color;
+      document.getElementById('pd-care').textContent = product.care;
+
+      if (product.badge) {
+        const b = document.getElementById('pd-badge');
+        b.textContent = product.badge;
+        b.classList.remove('hidden');
+      }
+      if (product.originalPrice) {
+        const op = document.getElementById('pd-original-price');
+        op.textContent = window.formatLKR(product.originalPrice);
+        op.classList.remove('hidden');
+      }
+
+      let selectedAge = product.ages[0];
+      let qty = 1;
+      document.getElementById('pd-price').textContent = window.formatLKR(window.getProductPrice(product, selectedAge));
+
+      const agesEl = document.getElementById('pd-ages');
+      agesEl.innerHTML = product.ages
+        .map(
+          (age, idx) => `
+        <button type="button" data-age="${age}" class="pd-age-btn px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all ${
+            idx === 0
+              ? 'bg-[#2B2623] text-white border-[#2B2623]'
+              : 'bg-white text-[#2B2623] border-[#E4D8CF] hover:border-[#2B2623]'
+          }">${age}</button>`
+        )
+        .join('');
+
+      document.querySelectorAll('.pd-age-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedAge = btn.dataset.age;
+          document.getElementById('pd-price').textContent = window.formatLKR(window.getProductPrice(product, selectedAge));
+          document.querySelectorAll('.pd-age-btn').forEach((b) => {
+            b.className =
+              'pd-age-btn px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all bg-white text-[#2B2623] border-[#E4D8CF] hover:border-[#2B2623]';
+          });
+          btn.className =
+            'pd-age-btn px-4 py-2.5 rounded-2xl text-xs font-semibold border transition-all bg-[#2B2623] text-white border-[#2B2623]';
+        });
+      });
+
+      document.getElementById('pd-qty-minus').addEventListener('click', () => {
+        if (qty > 1) qty--;
+        document.getElementById('pd-qty').textContent = qty;
+      });
+      document.getElementById('pd-qty-plus').addEventListener('click', () => {
+        qty++;
+        document.getElementById('pd-qty').textContent = qty;
+      });
+
+      document.getElementById('pd-add-btn').addEventListener('click', () => {
+        window.addToCart(product.id, selectedAge, qty);
+      });
+
+      const wishBtn = document.getElementById('pd-wishlist-btn');
+      wishBtn.setAttribute('data-wishlist-btn', product.id);
+      if (window.getWishlist().includes(product.id)) {
+        wishBtn.classList.add('text-[#D9776C]');
+        wishBtn.querySelector('svg').setAttribute('fill', 'currentColor');
+      }
+      wishBtn.addEventListener('click', () => window.toggleWishlist(product.id, wishBtn));
+
+      const related = products.filter((p) => p.id !== product.id).slice(0, 4);
+      document.getElementById('pd-related').innerHTML = related
+        .map((p, idx) => window.renderProductCard(p, idx + 1))
+        .join('');
+      window.initScrollReveal();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Story — Little Town Clothing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="page-enter bg-[#FDFBF7] text-[#2B2623]">
+
+  <!-- Top Bar -->
+  <div class="bg-[#2B2623] text-[#FDFBF7] text-[11px] sm:text-xs py-2 px-4 text-center tracking-wide">
+    <span>✨ Cuteness with Clothing • Full Lining & Soft High-Quality Materials • Athurugiriya, Sri Lanka</span>
+  </div>
+
+  <!-- Navbar -->
+  <header id="lt-navbar" class="sticky top-0 z-50 transition-all duration-300 border-b border-[#EFE6DF]/70 bg-[#FDFBF7]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-[#FAF0EC] border border-[#EEDAD3] flex items-center justify-center text-[#D9776C]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8L12 3z"/></svg>
+        </div>
+        <div>
+          <span class="font-serif-display text-xl font-bold tracking-tight text-[#2B2623] block leading-none">Little Town</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-[#8C7E75] font-semibold">Clothing</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <a href="index.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Home</a>
+        <a href="shop.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Shop Frocks</a>
+        <a href="about.html" class="text-[#D9776C] font-semibold">Our Story</a>
+        <a href="contact.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openSizeGuide()" class="hidden sm:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold text-[#6E625B] hover:bg-[#FAF0EC]">Size Guide</button>
+        <button onclick="openCart()" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#2B2623] text-white text-xs font-semibold hover:bg-[#D9776C] transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span>Bag</span>
+          <span class="lt-cart-count hidden px-1.5 py-0.5 rounded-full bg-[#D9776C] text-white text-[10px] font-bold leading-none">0</span>
+        </button>
+        <button id="lt-mobile-menu-btn" aria-label="Menu" class="md:hidden w-10 h-10 rounded-full bg-[#FAF0EC] flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="lt-mobile-menu" class="hidden md:hidden bg-[#FDFBF7] border-t border-[#EFE6DF] px-6 py-4 space-y-3 text-sm font-medium">
+      <a href="index.html" class="block">Home</a>
+      <a href="shop.html" class="block">Shop Frocks</a>
+      <a href="about.html" class="block text-[#D9776C] font-semibold">Our Story</a>
+      <a href="contact.html" class="block">Contact</a>
+    </div>
+  </header>
+
+  <!-- Hero Story -->
+  <section class="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-12 items-center">
+    <div class="lg:col-span-6 space-y-6 reveal">
+      <span class="text-xs font-semibold uppercase tracking-[0.2em] text-[#D9776C]">Our Story</span>
+      <h1 class="font-serif-display text-4xl sm:text-5xl font-bold text-[#2B2623] leading-tight">
+        Born from a mother’s search for <span class="italic font-medium text-[#D9776C]">breathable</span> kids’ frocks.
+      </h1>
+      <p class="text-base text-[#6E625B] leading-relaxed">
+        Little Town Clothing started in Colombo with a simple wish: to craft charming, comfortable frocks for girls aged 1 to 10 years—without scratchy synthetic linings or inflated boutique prices.
+      </p>
+      <p class="text-base text-[#6E625B] leading-relaxed">
+        Every piece in our collection is priced between <strong>LKR 1,500 and LKR 4,000</strong>, combining tropical-friendly organic cotton, hand-smocked details, and generous hems that move freely through every game and celebration.
+      </p>
+      <div class="pt-2">
+        <a href="shop.html" class="inline-block px-8 py-4 rounded-full bg-[#2B2623] text-white text-sm font-semibold hover:bg-[#D9776C] transition-colors">Explore the Collection</a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-6 grid grid-cols-2 gap-4 reveal reveal-delay-2">
+      <div class="rounded-3xl overflow-hidden aspect-[3/4] mt-8 shadow-lg border-4 border-white">
+        <img src="images/frock-christmas-girl.jpg" alt="Little Town signature frock" class="w-full h-full object-cover" />
+      </div>
+      <div class="rounded-3xl overflow-hidden aspect-[3/4] shadow-lg border-4 border-white">
+        <img src="images/frock-pink-dots.jpg" alt="Rosy Polka Lace Puff Frock" class="w-full h-full object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Three Pillars -->
+  <section class="py-16 bg-[#FAF0EC]/70 border-y border-[#EFE6DF]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-xl mx-auto mb-12 reveal">
+        <h2 class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2B2623]">Why Parents Choose Little Town</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="reveal reveal-delay-1 bg-white p-8 rounded-3xl border border-[#EFE6DF] space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#FAF0EC] text-[#D9776C] flex items-center justify-center font-serif-display text-xl font-bold">01</div>
+          <h3 class="font-serif-display text-xl font-bold">Tropical-Friendly Cotton</h3>
+          <p class="text-sm text-[#6E625B] leading-relaxed">We source lightweight combed cotton, Swiss dot, and linen blends that keep kids cool in Sri Lanka’s warm climate.</p>
+        </div>
+        <div class="reveal reveal-delay-2 bg-white p-8 rounded-3xl border border-[#EFE6DF] space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#EDF3F0] text-[#7A9A8B] flex items-center justify-center font-serif-display text-xl font-bold">02</div>
+          <h3 class="font-serif-display text-xl font-bold">Zero-Scratch Seams</h3>
+          <p class="text-sm text-[#6E625B] leading-relaxed">Even our party tulle frocks are lined from shoulder to hem in soft cotton voile with enclosed seams and gentle elastic.</p>
+        </div>
+        <div class="reveal reveal-delay-3 bg-white p-8 rounded-3xl border border-[#EFE6DF] space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#FAF0EC] text-[#D9776C] flex items-center justify-center font-serif-display text-xl font-bold">03</div>
+          <h3 class="font-serif-display text-xl font-bold">Honest Boutique Pricing</h3>
+          <p class="text-sm text-[#6E625B] leading-relaxed">Thoughtfully priced from LKR 1,500 to LKR 4,000 so everyday cottons and milestone party dresses stay accessible.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-[#2B2623] text-[#D6C7BE] pt-12 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8C7E75]">
+      <p class="font-serif-display text-base text-white font-semibold">Little Town Clothing</p>
+      <div class="flex gap-6">
+        <a href="index.html" class="hover:text-white">Home</a>
+        <a href="shop.html" class="hover:text-white">Shop</a>
+        <a href="about.html" class="hover:text-white">Our Story</a>
+        <a href="contact.html" class="hover:text-white">Contact</a>
+      </div>
+      <p>© 2026 Little Town Clothing</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

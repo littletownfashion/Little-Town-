@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Little Town Clothing — Baby & Kids Frocks (Ages 1–10 Years)</title>
+  <meta name="description" content="Boutique baby and kids frocks for ages 1–10 years in Sri Lanka. Breathable cotton & festive dresses from LKR 1,500 to LKR 4,000." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="page-enter bg-[#FDFBF7] text-[#2B2623]">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-[#2B2623] text-[#FDFBF7] text-[11px] sm:text-xs py-2 px-4 text-center tracking-wide">
+    <span>✨ Cuteness with Clothing • 3+ Free Courier • 5+ Rs. 800 Off • 10+ Wholesale Rs. 1,400</span>
+  </div>
+
+  <!-- Navbar -->
+  <header id="lt-navbar" class="sticky top-0 z-50 transition-all duration-300 border-b border-transparent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-2xl bg-[#FAF0EC] border border-[#EEDAD3] flex items-center justify-center text-[#D9776C] group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8L12 3z"/></svg>
+        </div>
+        <div>
+          <span class="font-serif-display text-xl font-bold tracking-tight text-[#2B2623] block leading-none">Little Town</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-[#8C7E75] font-semibold">Clothing</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <a href="index.html" class="text-[#D9776C] font-semibold">Home</a>
+        <a href="shop.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Shop Frocks</a>
+        <a href="about.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Our Story</a>
+        <a href="contact.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openSizeGuide()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-[#6E625B] hover:bg-[#FAF0EC] hover:text-[#2B2623] transition-colors">
+          Size Guide
+        </button>
+        <button onclick="openCart()" aria-label="Open shopping bag" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#2B2623] text-white text-xs font-semibold hover:bg-[#D9776C] transition-colors shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span>Bag</span>
+          <span class="lt-cart-count hidden px-1.5 py-0.5 rounded-full bg-[#D9776C] text-white text-[10px] font-bold leading-none">0</span>
+        </button>
+        <button id="lt-mobile-menu-btn" aria-label="Menu" class="md:hidden w-10 h-10 rounded-full bg-[#FAF0EC] flex items-center justify-center text-[#2B2623]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="lt-mobile-menu" class="hidden md:hidden bg-[#FDFBF7] border-t border-[#EFE6DF] px-6 py-4 space-y-3 text-sm font-medium">
+      <a href="index.html" class="block text-[#D9776C] font-semibold">Home</a>
+      <a href="shop.html" class="block text-[#2B2623]">Shop Frocks</a>
+      <a href="about.html" class="block text-[#2B2623]">Our Story</a>
+      <a href="contact.html" class="block text-[#2B2623]">Contact</a>
+      <button onclick="openSizeGuide()" class="block text-left text-[#7A6F67]">Size Guide (1–10 Yrs)</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden pt-8 pb-16 sm:pt-12 sm:pb-24">
+    <!-- Soft decorative blobs -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-[#FAF0EC] rounded-full blur-3xl opacity-80 pointer-events-none"></div>
+    <div class="absolute bottom-0 right-0 w-80 h-80 bg-[#EDF3F0] rounded-full blur-3xl opacity-80 pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FAF0EC] border border-[#EEDAD3] text-xs font-semibold text-[#D9776C]">
+          <span class="w-2 h-2 rounded-full bg-[#D9776C] animate-pulse"></span>
+          <span>Cuteness with Clothing • 3M – 12 Years</span>
+        </div>
+
+        <h1 class="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-bold text-[#2B2623] leading-[1.1] tracking-tight">
+          Cuteness with <br class="hidden sm:block" />
+          <span class="italic font-medium text-[#D9776C]">Clothing</span> for Little <br class="hidden sm:block" />
+          Adventurers.
+        </h1>
+
+        <p class="text-base sm:text-lg text-[#6E625B] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+          Every frock is crafted with <strong>full lining</strong> in soft, breathable, high-quality materials. Designed for sunlit playdates, birthdays, and joyful childhood milestones.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+          <a href="shop.html" class="w-full sm:w-auto px-8 py-4 rounded-full bg-[#2B2623] text-white text-sm font-semibold shadow-xl shadow-[#2B2623]/15 hover:bg-[#D9776C] hover:-translate-y-0.5 transition-all">
+            Shop All Frocks
+          </a>
+          <a href="#age-collections" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white border border-[#E4D8CF] text-[#2B2623] text-sm font-semibold hover:border-[#2B2623] transition-all">
+            Browse by Age
+          </a>
+        </div>
+
+        <div class="pt-4 flex items-center justify-center lg:justify-start gap-6 text-xs text-[#7A6F67] font-medium">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[#7A9A8B] font-bold">✓</span> Full Lining & Soft Materials
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[#7A9A8B] font-bold">✓</span> 3+ Free Courier
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[#7A9A8B] font-bold">✓</span> High-Quality Stitching
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual -->
+      <div class="lg:col-span-6 relative flex justify-center">
+        <div class="relative w-full max-w-md lg:max-w-lg">
+          <div class="aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-2xl border-8 border-white bg-[#FAF0EC]">
+            <img src="images/frock-christmas-girl.jpg" alt="Little girl in Holiday Gingerbread Red-Collar Frock" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+          </div>
+
+          <!-- Floating Price Card -->
+          <div class="animate-float-slow absolute -bottom-5 -left-4 sm:-left-8 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-[#EFE6DF] flex items-center gap-3.5">
+            <img src="images/frock-christmas-girl.jpg" alt="Holiday Gingerbread Red-Collar Frock" class="w-12 h-12 rounded-xl object-cover" />
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75]">Festive Cotton</p>
+              <p class="text-sm font-bold text-[#2B2623]">From LKR 1,850</p>
+            </div>
+          </div>
+
+          <!-- Floating Rating Badge -->
+          <div class="animate-float-gentle absolute top-6 -right-3 sm:-right-6 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-xl border border-[#EFE6DF] text-center">
+            <div class="flex items-center gap-1 text-[#E5A93B] text-xs font-bold">★★★★★</div>
+            <p class="text-[11px] font-semibold text-[#2B2623] mt-0.5">500+ Happy Moms</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marquee Strip -->
+  <div class="bg-[#FAF0EC] border-y border-[#EEDAD3] py-3.5 overflow-hidden">
+    <div class="marquee-track text-xs font-semibold uppercase tracking-[0.2em] text-[#7A6F67] gap-10">
+      <span>✿ Ages 1 to 10 Years</span>
+      <span>•</span>
+      <span>LKR 1,500 – 4,000</span>
+      <span>•</span>
+      <span>100% Breathable Cotton</span>
+      <span>•</span>
+      <span>Islandwide Delivery in 2–4 Days</span>
+      <span>•</span>
+      <span>✿ Ages 1 to 10 Years</span>
+      <span>•</span>
+      <span>LKR 1,500 – 4,000</span>
+      <span>•</span>
+      <span>100% Breathable Cotton</span>
+      <span>•</span>
+      <span>Islandwide Delivery in 2–4 Days</span>
+      <span>•</span>
+    </div>
+  </div>
+
+  <!-- Shop by Age Collections -->
+  <section id="age-collections" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+      <span class="text-xs font-semibold uppercase tracking-[0.2em] text-[#D9776C]">Tailored for Every Stage</span>
+      <h2 class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2B2623] mt-2">Shop Frocks by Age</h2>
+      <p class="text-sm text-[#6E625B] mt-2">Perfectly proportioned silhouettes for toddlers, preschoolers, and big kids.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <a href="shop.html?age=1-3" class="reveal reveal-delay-1 group relative rounded-3xl overflow-hidden aspect-[4/3] bg-[#FAF0EC] border border-[#EFE6DF] block">
+        <img src="images/frock-pink-gingham-daisy-girl.jpg" alt="Toddler frocks 1 to 3 years" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#2B2623]/75 via-[#2B2623]/15 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5 text-white flex items-end justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-white/80 font-semibold">Tiny Explorers</span>
+            <h3 class="font-serif-display text-2xl font-bold">Ages 1 – 3 Years</h3>
+          </div>
+          <span class="w-10 h-10 rounded-full bg-white text-[#2B2623] flex items-center justify-center group-hover:bg-[#D9776C] group-hover:text-white transition-colors">→</span>
+        </div>
+      </a>
+
+      <a href="shop.html?age=4-6" class="reveal reveal-delay-2 group relative rounded-3xl overflow-hidden aspect-[4/3] bg-[#FAF0EC] border border-[#EFE6DF] block">
+        <img src="images/frock-pink-dots.jpg" alt="Kids frocks 4 to 6 years" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#2B2623]/75 via-[#2B2623]/15 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5 text-white flex items-end justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-white/80 font-semibold">Play & Party</span>
+            <h3 class="font-serif-display text-2xl font-bold">Ages 4 – 6 Years</h3>
+          </div>
+          <span class="w-10 h-10 rounded-full bg-white text-[#2B2623] flex items-center justify-center group-hover:bg-[#D9776C] group-hover:text-white transition-colors">→</span>
+        </div>
+      </a>
+
+      <a href="shop.html?age=7-10" class="reveal reveal-delay-3 group relative rounded-3xl overflow-hidden aspect-[4/3] bg-[#FAF0EC] border border-[#EFE6DF] block">
+        <img src="images/frock-yellow-sunflower-girl.jpg" alt="Girls frocks 7 to 10 years" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#2B2623]/75 via-[#2B2623]/15 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5 text-white flex items-end justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-white/80 font-semibold">Junior Style</span>
+            <h3 class="font-serif-display text-2xl font-bold">Ages 7 – 10 Years</h3>
+          </div>
+          <span class="w-10 h-10 rounded-full bg-white text-[#2B2623] flex items-center justify-center group-hover:bg-[#D9776C] group-hover:text-white transition-colors">→</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Featured Frocks -->
+  <section class="py-12 sm:py-20 bg-[#FAF5F0]/70 border-y border-[#EFE6DF]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-[0.2em] text-[#D9776C]">Curated Favourites</span>
+          <h2 class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2B2623] mt-1">Most Loved Frocks</h2>
+        </div>
+        <a href="shop.html" class="inline-flex items-center gap-2 text-sm font-semibold text-[#2B2623] hover:text-[#D9776C] transition-colors">
+          <span>View Collection</span>
+          <span>→</span>
+        </a>
+      </div>
+
+      <div id="home-featured-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Craftsmanship Split Banner -->
+  <section class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-[#2B2623] text-[#FDFBF7] rounded-[2.5rem] overflow-hidden grid lg:grid-cols-12 items-center reveal">
+      <div class="lg:col-span-6 p-8 sm:p-12 lg:p-16 space-y-6">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-white/10 text-xs font-semibold uppercase tracking-widest text-[#E8998D]">Our Promise</span>
+        <h2 class="font-serif-display text-3xl sm:text-4xl font-bold leading-tight">Gentle on delicate skin, built for big twirls.</h2>
+        <p class="text-sm sm:text-base text-[#D6C7BE] leading-relaxed">
+          Every Little Town frock is lined with breathable cotton voile, finished with French seams so nothing scratches, and priced honestly between LKR 1,500 and LKR 4,000.
+        </p>
+        <div class="grid grid-cols-2 gap-4 pt-2">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p class="font-serif-display text-2xl font-bold text-[#E8998D]">100%</p>
+            <p class="text-xs text-[#D6C7BE] mt-1">Breathable Cotton & Linen</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p class="font-serif-display text-2xl font-bold text-[#7A9A8B]">1–10 Yrs</p>
+            <p class="text-xs text-[#D6C7BE] mt-1">Consistent True-to-Age Fit</p>
+          </div>
+        </div>
+        <div class="pt-2">
+          <a href="about.html" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#FDFBF7] text-[#2B2623] text-sm font-semibold hover:bg-[#E8998D] hover:text-white transition-colors">
+            Read Our Story →
+          </a>
+        </div>
+      </div>
+      <div class="lg:col-span-6 h-full min-h-[320px] lg:min-h-[460px] relative">
+        <img src="images/frock-yellow-sunflower-girl.jpg" alt="Sunny Sunflower Cotton Frock" class="w-full h-full object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Reviews -->
+  <section class="pb-16 sm:pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-xl mx-auto mb-12 reveal">
+      <span class="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A9A8B]">Parent Love</span>
+      <h2 class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2B2623] mt-2">Adored Across Sri Lanka</h2>
+    </div>
+    <div id="home-reviews-grid" class="grid md:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="pb-16 sm:pb-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+    <div class="bg-[#FAF0EC] border border-[#EEDAD3] rounded-[2rem] p-8 sm:p-12 text-center">
+      <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#2B2623]">Join the Little Town Club</h2>
+      <p class="text-sm text-[#6E625B] mt-2 max-w-md mx-auto">Get early access to seasonal frock drops and 10% off your first order.</p>
+      <form id="newsletter-form" class="mt-6 flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+        <input type="email" required placeholder="Enter your email address" class="flex-1 px-5 py-3.5 rounded-full bg-white border border-[#E4D8CF] text-sm focus:outline-none focus:border-[#D9776C]" />
+        <button type="submit" class="px-7 py-3.5 rounded-full bg-[#2B2623] text-white text-sm font-semibold hover:bg-[#D9776C] transition-colors">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-[#2B2623] text-[#D6C7BE] pt-14 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+      <div class="md:col-span-2 space-y-3">
+        <h3 class="font-serif-display text-2xl font-bold text-white">Little Town Clothing</h3>
+        <p class="text-sm text-[#B8A9A0] max-w-sm leading-relaxed">
+          Charming, breathable baby and kids frocks for ages 1–10 years, thoughtfully priced from LKR 1,500 to LKR 4,000.
+        </p>
+      </div>
+      <div>
+        <h4 class="text-xs font-semibold uppercase tracking-widest text-white mb-4">Explore</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href="index.html" class="hover:text-white transition-colors">Home</a></li>
+          <li><a href="shop.html" class="hover:text-white transition-colors">Shop Frocks</a></li>
+          <li><a href="about.html" class="hover:text-white transition-colors">Our Story</a></li>
+          <li><a href="contact.html" class="hover:text-white transition-colors">Contact Us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-xs font-semibold uppercase tracking-widest text-white mb-4">Boutique</h4>
+        <ul class="space-y-2.5 text-sm text-[#B8A9A0]">
+          <li>Athurugiriya, Sri Lanka</li>
+          <li>+94 76 121 2682</li>
+          <li>upekshi12@gmail.com</li>
+          <li>Open 24 Hours</li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#8C7E75] gap-2">
+      <p>© 2026 Little Town Clothing. All rights reserved.</p>
+      <p>Made with ♥ for little ones in Sri Lanka</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const featuredGrid = document.getElementById('home-featured-grid');
+      if (featuredGrid && window.LT_PRODUCTS) {
+        featuredGrid.innerHTML = window.LT_PRODUCTS.slice(0, 4)
+          .map((p, i) => window.renderProductCard(p, i + 1))
+          .join('');
+      }
+
+      const reviewsGrid = document.getElementById('home-reviews-grid');
+      if (reviewsGrid && window.LT_REVIEWS) {
+        reviewsGrid.innerHTML = window.LT_REVIEWS.map(
+          (r, i) => `
+          <div class="reveal reveal-delay-${i + 1} bg-white p-6 sm:p-7 rounded-3xl border border-[#EFE6DF] flex flex-col justify-between">
+            <div>
+              <div class="text-[#E5A93B] text-xs mb-3">★★★★★</div>
+              <p class="text-sm text-[#2B2623] leading-relaxed">“${r.text}”</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-[#F4ECE6] flex items-center justify-between text-xs">
+              <div>
+                <p class="font-bold text-[#2B2623]">${r.name}</p>
+                <p class="text-[#8C7E75]">${r.location}</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-[#FAF0EC] text-[#D9776C] font-semibold">Size ${r.ageBought}</span>
+            </div>
+          </div>`
+        ).join('');
+      }
+
+      const newsletterForm = document.getElementById('newsletter-form');
+      if (newsletterForm) {
+        newsletterForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          newsletterForm.reset();
+          window.showToast('Welcome to Little Town Club! Check your inbox for 10% off.');
+        });
+      }
+
+      window.initScrollReveal();
+    });
+  </script>
+</body>
+</html>

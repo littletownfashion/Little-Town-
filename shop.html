@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Frocks (Ages 1–10 Yrs) — Little Town Clothing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="page-enter bg-[#FDFBF7] text-[#2B2623]">
+
+  <!-- Top Bar -->
+  <div class="bg-[#2B2623] text-[#FDFBF7] text-[11px] sm:text-xs py-2 px-4 text-center tracking-wide">
+    <span>✨ Cuteness with Clothing • 3+ Free Courier • 5+ Rs. 800 Off • 10+ Wholesale Rs. 1,400</span>
+  </div>
+
+  <!-- Navbar -->
+  <header id="lt-navbar" class="sticky top-0 z-50 transition-all duration-300 border-b border-[#EFE6DF]/70 bg-[#FDFBF7]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-2xl bg-[#FAF0EC] border border-[#EEDAD3] flex items-center justify-center text-[#D9776C]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8L12 3z"/></svg>
+        </div>
+        <div>
+          <span class="font-serif-display text-xl font-bold tracking-tight text-[#2B2623] block leading-none">Little Town</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-[#8C7E75] font-semibold">Clothing</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <a href="index.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Home</a>
+        <a href="shop.html" class="text-[#D9776C] font-semibold">Shop Frocks</a>
+        <a href="about.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Our Story</a>
+        <a href="contact.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openSizeGuide()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-[#6E625B] hover:bg-[#FAF0EC]">Size Guide</button>
+        <button onclick="openCart()" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#2B2623] text-white text-xs font-semibold hover:bg-[#D9776C] transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span>Bag</span>
+          <span class="lt-cart-count hidden px-1.5 py-0.5 rounded-full bg-[#D9776C] text-white text-[10px] font-bold leading-none">0</span>
+        </button>
+        <button id="lt-mobile-menu-btn" aria-label="Menu" class="md:hidden w-10 h-10 rounded-full bg-[#FAF0EC] flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="lt-mobile-menu" class="hidden md:hidden bg-[#FDFBF7] border-t border-[#EFE6DF] px-6 py-4 space-y-3 text-sm font-medium">
+      <a href="index.html" class="block">Home</a>
+      <a href="shop.html" class="block text-[#D9776C] font-semibold">Shop Frocks</a>
+      <a href="about.html" class="block">Our Story</a>
+      <a href="contact.html" class="block">Contact</a>
+    </div>
+  </header>
+
+  <!-- Shop Header -->
+  <section class="bg-[#FAF0EC]/60 border-b border-[#EFE6DF] py-10 sm:py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-[#D9776C]">2026 Frock Collection</span>
+        <h1 class="font-serif-display text-3xl sm:text-5xl font-bold text-[#2B2623] mt-1">All Baby & Kids Frocks</h1>
+        <p class="text-sm text-[#6E625B] mt-2">Filter by age (1–10 years), style, and budget between LKR 1,500 and LKR 4,000.</p>
+      </div>
+      <div class="relative w-full md:w-72">
+        <input id="shop-search" type="search" placeholder="Search frocks, cotton, floral..." class="w-full pl-10 pr-4 py-3 rounded-full bg-white border border-[#E4D8CF] text-sm focus:outline-none focus:border-[#D9776C]" />
+        <svg class="w-4 h-4 text-[#8C7E75] absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Catalog & Filters -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 grid lg:grid-cols-12 gap-6 lg:gap-8">
+    <!-- Sidebar Filters (collapsible on mobile) -->
+    <aside id="shop-filters-panel" class="hidden lg:block lg:col-span-3 space-y-6">
+      <div class="bg-white rounded-3xl border border-[#EFE6DF] p-6 space-y-6 sticky top-24">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif-display text-xl font-bold">Filters</h2>
+          <button id="reset-filters" class="text-xs font-semibold text-[#D9776C] hover:underline">Reset All</button>
+        </div>
+
+        <!-- Category Filter -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#8C7E75] mb-3">Style</h3>
+          <div class="flex flex-wrap lg:flex-col gap-2" id="filter-categories">
+            <button data-cat="All" class="cat-btn text-left px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#2B2623] text-white transition-colors">All Frocks</button>
+            <button data-cat="Casual Cotton" class="cat-btn text-left px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FAF6F2] text-[#2B2623] hover:bg-[#FAF0EC] transition-colors">Casual Cotton</button>
+            <button data-cat="Floral & Linen" class="cat-btn text-left px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FAF6F2] text-[#2B2623] hover:bg-[#FAF0EC] transition-colors">Floral & Linen</button>
+            <button data-cat="Party Frocks" class="cat-btn text-left px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FAF6F2] text-[#2B2623] hover:bg-[#FAF0EC] transition-colors">Party Frocks</button>
+            <button data-cat="Festive" class="cat-btn text-left px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FAF6F2] text-[#2B2623] hover:bg-[#FAF0EC] transition-colors">Festive</button>
+          </div>
+        </div>
+
+        <!-- Age Group Filter -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#8C7E75] mb-3">Age Group (1–10 Yrs)</h3>
+          <div class="grid grid-cols-2 gap-2" id="filter-ages">
+            <button data-age="All" class="age-btn px-3 py-2 rounded-xl text-xs font-semibold bg-[#2B2623] text-white transition-colors">All Ages</button>
+            <button data-age="1-3" class="age-btn px-3 py-2 rounded-xl text-xs font-semibold bg-[#FAF6F2] text-[#2B2623] hover:bg-[#FAF0EC] transition-colors">1–3 Years</button>
+            <button data-age="4-6" class="age-btn px-3 py-2 rounded-xl text-xs font-semibold bg-[#FAF6F2] text-[#2B2623] hover:bg-[#FAF0EC] transition-colors">4–6 Years</button>
+            <button data-age="7-10" class="age-btn px-3 py-2 rounded-xl text-xs font-semibold bg-[#FAF6F2] text-[#2B2623] hover:bg-[#FAF0EC] transition-colors">7–10 Years</button>
+          </div>
+        </div>
+
+        <!-- Price Range Slider -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#8C7E75]">Max Price</h3>
+            <span id="price-value" class="text-xs font-bold text-[#D9776C]">LKR 4,000</span>
+          </div>
+          <input id="price-range" type="range" min="1500" max="4000" step="100" value="4000" class="lt-range w-full" />
+          <div class="flex justify-between text-[11px] text-[#8C7E75] mt-1.5">
+            <span>LKR 1,500</span>
+            <span>LKR 4,000</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Product Grid Area -->
+    <div class="lg:col-span-9 space-y-5 sm:space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs sm:text-sm text-[#6E625B]">Showing <strong id="results-count" class="text-[#2B2623]">0</strong> frocks</p>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="document.getElementById('shop-filters-panel').classList.toggle('hidden')" class="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#E4D8CF] text-xs font-semibold text-[#2B2623]">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            <span>Filters</span>
+          </button>
+          <label for="shop-sort" class="hidden sm:inline text-xs font-semibold text-[#8C7E75]">Sort:</label>
+          <select id="shop-sort" class="px-3.5 sm:px-4 py-2 rounded-full bg-white border border-[#E4D8CF] text-xs font-semibold focus:outline-none focus:border-[#D9776C]">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="shop-grid" class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6"></div>
+
+      <div id="shop-empty" class="hidden text-center py-20 bg-white rounded-3xl border border-[#EFE6DF]">
+        <p class="font-serif-display text-2xl font-bold text-[#2B2623]">No frocks match your filters</p>
+        <p class="text-sm text-[#7A6F67] mt-1 mb-5">Try adjusting your age group or max price slider.</p>
+        <button id="empty-reset-btn" class="px-6 py-3 rounded-full bg-[#2B2623] text-white text-xs font-semibold hover:bg-[#D9776C] transition-colors">Clear Filters</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#2B2623] text-[#D6C7BE] pt-12 pb-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8C7E75]">
+      <p class="font-serif-display text-base text-white font-semibold">Little Town Clothing</p>
+      <div class="flex gap-6">
+        <a href="index.html" class="hover:text-white">Home</a>
+        <a href="shop.html" class="hover:text-white">Shop</a>
+        <a href="about.html" class="hover:text-white">Our Story</a>
+        <a href="contact.html" class="hover:text-white">Contact</a>
+      </div>
+      <p>© 2026 Little Town Clothing</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const state = {
+        category: 'All',
+        age: params.get('age') || 'All',
+        maxPrice: 4000,
+        search: '',
+        sort: 'featured'
+      };
+
+      const grid = document.getElementById('shop-grid');
+      const emptyEl = document.getElementById('shop-empty');
+      const countEl = document.getElementById('results-count');
+      const priceRange = document.getElementById('price-range');
+      const priceValue = document.getElementById('price-value');
+      const searchInput = document.getElementById('shop-search');
+      const sortSelect = document.getElementById('shop-sort');
+
+      function syncFilterButtons() {
+        document.querySelectorAll('.cat-btn').forEach((btn) => {
+          const active = btn.dataset.cat === state.category;
+          btn.className = `cat-btn text-left px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
+            active ? 'bg-[#2B2623] text-white' : 'bg-[#FAF6F2] text-[#2B2623] hover:bg-[#FAF0EC]'
+          }`;
+        });
+        document.querySelectorAll('.age-btn').forEach((btn) => {
+          const active = btn.dataset.age === state.age;
+          btn.className = `age-btn px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
+            active ? 'bg-[#2B2623] text-white' : 'bg-[#FAF6F2] text-[#2B2623] hover:bg-[#FAF0EC]'
+          }`;
+        });
+      }
+
+      function applyFilters() {
+        let items = (window.LT_PRODUCTS || []).filter((p) => {
+          const matchCat = state.category === 'All' || p.category === state.category;
+          const matchAge = state.age === 'All' || p.ageGroups.includes(state.age);
+          const matchPrice = p.price <= state.maxPrice;
+          const q = state.search.trim().toLowerCase();
+          const matchSearch =
+            !q ||
+            p.name.toLowerCase().includes(q) ||
+            p.subtitle.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q) ||
+            p.color.toLowerCase().includes(q);
+          return matchCat && matchAge && matchPrice && matchSearch;
+        });
+
+        if (state.sort === 'price-asc') items.sort((a, b) => a.price - b.price);
+        else if (state.sort === 'price-desc') items.sort((a, b) => b.price - a.price);
+        else if (state.sort === 'rating') items.sort((a, b) => b.rating - a.rating);
+
+        countEl.textContent = items.length;
+        if (items.length === 0) {
+          grid.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+        } else {
+          emptyEl.classList.add('hidden');
+          grid.innerHTML = items.map((p, idx) => window.renderProductCard(p, (idx % 3) + 1)).join('');
+          window.initScrollReveal();
+        }
+      }
+
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          syncFilterButtons();
+          applyFilters();
+        });
+      });
+
+      document.querySelectorAll('.age-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.age = btn.dataset.age;
+          syncFilterButtons();
+          applyFilters();
+        });
+      });
+
+      priceRange.addEventListener('input', (e) => {
+        state.maxPrice = Number(e.target.value);
+        priceValue.textContent = window.formatLKR(state.maxPrice);
+        applyFilters();
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        applyFilters();
+      });
+
+      sortSelect.addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        applyFilters();
+      });
+
+      function resetAll() {
+        state.category = 'All';
+        state.age = 'All';
+        state.maxPrice = 4000;
+        state.search = '';
+        state.sort = 'featured';
+        priceRange.value = 4000;
+        priceValue.textContent = 'LKR 4,000';
+        searchInput.value = '';
+        sortSelect.value = 'featured';
+        syncFilterButtons();
+        applyFilters();
+      }
+
+      document.getElementById('reset-filters').addEventListener('click', resetAll);
+      document.getElementById('empty-reset-btn').addEventListener('click', resetAll);
+
+      syncFilterButtons();
+      applyFilters();
+    });
+  </script>
+</body>
+</html>
