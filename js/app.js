@@ -1123,9 +1123,9 @@
     if (!btn) return;
     if (user) {
       const first = (user.name || 'Account').split(' ')[0];
-      btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#7A9A8B]"></span><span>Hi, ${first}</span>`;
+      btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#7A9A8B] shrink-0"></span><span class="truncate">Hi, ${first}</span>`;
     } else {
-      btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>Sign In</span>`;
+      btn.innerHTML = `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>Sign In</span>`;
     }
   }
 
@@ -1213,12 +1213,13 @@
   function injectAccountNavButton() {
     const bagBtn = document.querySelector('button[onclick="openCart()"]');
     if (!bagBtn || document.getElementById('lt-account-btn')) return;
+    bagBtn.classList.add('shrink-0', 'whitespace-nowrap');
     const accBtn = document.createElement('button');
     accBtn.id = 'lt-account-btn';
     accBtn.type = 'button';
     accBtn.onclick = window.openAccountModal;
     accBtn.className =
-      'inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#FAF0EC] text-[#2B2623] text-xs font-semibold hover:bg-[#EEDAD3] transition-colors';
+      'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-[#FAF0EC] text-[#2B2623] text-xs font-semibold hover:bg-[#EEDAD3] transition-colors max-w-[105px] sm:max-w-[160px] whitespace-nowrap shrink-0';
     bagBtn.parentNode.insertBefore(accBtn, bagBtn);
     updateAccountUI();
   }
