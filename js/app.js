@@ -6,12 +6,16 @@
   const ORDERS_KEY = 'lt_clothing_orders';
   const ACCOUNTS_KEY = 'lt_clothing_accounts';
   const CURRENT_USER_KEY = 'lt_clothing_current_user';
-  // Paste your deployed Cloudflare Worker URL here after deploying worker/whatsapp-otp-worker.js
+  // Paste your deployed Cloudflare Worker URL here after deploying worker/email-otp-worker.js
   // Example: 'https://little-town-otp.yourname.workers.dev'
   const OTP_API_URL = 'https://little-town-otp.amilaniranjana5050.workers.dev';
 
   function normalizePhone(phone) {
     return String(phone || '').replace(/\D/g, '');
+  }
+
+  function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
   }
 
   function getAccounts() {
@@ -51,7 +55,8 @@
     const user = getCurrentUser();
     if (user) {
       const accounts = getAccounts();
-      accounts[user.phoneKey] = { ...user, orders };
+      const key = user.accountKey || user.phoneKey;
+      accounts[key] = { ...user, orders };
       saveAccounts(accounts);
     } else {
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
@@ -976,7 +981,7 @@
     }
   }
 
-  // --- WhatsApp Customer Account ---
+  // --- Email OTP Customer Account ---
   window.openAccountModal = function () {
     const modal = document.getElementById('lt-account-modal');
     if (!modal) return;
@@ -994,20 +999,26 @@
 
   let pendingOtpState = null;
 
-  window.sendWhatsAppOtp = async function (e) {
+  window.sendEmailOtp = async function (e) {
     e.preventDefault();
+    const rawEmail = document.getElementById('acc-email').value;
+    const email = normalizeEmail(rawEmail);
     const rawPhone = document.getElementById('acc-phone').value.trim();
     const name = document.getElementById('acc-name').value.trim();
     const address = document.getElementById('acc-address').value.trim();
-    const phoneKey = normalizePhone(rawPhone);
-    if (phoneKey.length < 9) {
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showToast('Please enter a valid email address', 'info');
+      return;
+    }
+    if (rawPhone && normalizePhone(rawPhone).length < 9) {
       showToast('Please enter a valid WhatsApp number', 'info');
       return;
     }
 
     if (!OTP_API_URL) {
       // Fallback until Cloudflare Worker URL is pasted into OTP_API_URL
-      completeWhatsAppSignIn(phoneKey, rawPhone, name, address);
+      completeEmailSignIn(email, rawPhone, name, address);
       showToast('OTP Worker URL not set yet — signed in locally!', 'info');
       return;
     }
@@ -1021,25 +1032,25 @@
       const res = await fetch(`${OTP_API_URL.replace(/\/$/, '')}/send-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: rawPhone })
+        body: JSON.stringify({ email })
       });
       const data = await res.json();
       if (!res.ok || !data.token) {
         throw new Error(data.error || 'Failed to send OTP');
       }
-      pendingOtpState = { phoneKey, rawPhone, name, address, token: data.token };
+      pendingOtpState = { email, rawPhone, name, address, token: data.token };
       renderAccountModal();
-      showToast('6-digit OTP sent to your WhatsApp!', 'success');
+      showToast('6-digit OTP sent to your email!', 'success');
     } catch (err) {
       showToast(err.message || 'Could not send OTP', 'info');
       if (btn) {
         btn.disabled = false;
-        btn.textContent = 'Send WhatsApp OTP';
+        btn.textContent = 'Send Email OTP';
       }
     }
   };
 
-  window.verifyWhatsAppOtp = async function (e) {
+  window.verifyEmailOtp = async function (e) {
     e.preventDefault();
     if (!pendingOtpState) return;
     const otp = document.getElementById('acc-otp').value.trim();
@@ -1053,7 +1064,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          phone: pendingOtpState.rawPhone,
+          email: pendingOtpState.email,
           otp,
           token: pendingOtpState.token
         })
@@ -1062,9 +1073,9 @@
       if (!res.ok || !data.verified) {
         throw new Error(data.error || 'Invalid OTP');
       }
-      const { phoneKey, rawPhone, name, address } = pendingOtpState;
+      const { email, rawPhone, name, address } = pendingOtpState;
       pendingOtpState = null;
-      completeWhatsAppSignIn(phoneKey, rawPhone, name, address);
+      completeEmailSignIn(email, rawPhone, name, address);
     } catch (err) {
       showToast(err.message || 'Verification failed', 'info');
       if (btn) {
@@ -1079,22 +1090,23 @@
     renderAccountModal();
   };
 
-  function completeWhatsAppSignIn(phoneKey, rawPhone, name, address) {
+  function completeEmailSignIn(email, rawPhone, name, address) {
     const accounts = getAccounts();
-    const existing = accounts[phoneKey];
-    accounts[phoneKey] = {
-      phoneKey,
-      displayPhone: rawPhone,
+    const existing = accounts[email];
+    accounts[email] = {
+      accountKey: email,
+      email,
+      displayPhone: rawPhone || (existing && existing.displayPhone) || '',
       name: name || (existing && existing.name) || 'Valued Customer',
       address: address || (existing && existing.address) || '',
       orders: (existing && existing.orders) || []
     };
     saveAccounts(accounts);
-    localStorage.setItem(CURRENT_USER_KEY, phoneKey);
+    localStorage.setItem(CURRENT_USER_KEY, email);
     updateAccountUI();
     renderOrderHistory();
     closeAccountModal();
-    showToast(`Verified & signed in as ${accounts[phoneKey].name}!`, 'success');
+    showToast(`Verified & signed in as ${accounts[email].name}!`, 'success');
   }
 
   window.signOutAccount = function () {
@@ -1130,7 +1142,8 @@
             </div>
             <div class="min-w-0">
               <p class="font-serif-display text-lg font-bold text-[#2B2623] truncate">${user.name}</p>
-              <p class="text-xs text-[#6E625B]">WhatsApp: <strong>${user.displayPhone}</strong></p>
+              ${user.email ? `<p class="text-xs text-[#6E625B] truncate">Email: <strong>${user.email}</strong></p>` : ''}
+              ${user.displayPhone ? `<p class="text-xs text-[#6E625B]">WhatsApp: <strong>${user.displayPhone}</strong></p>` : ''}
               ${user.address ? `<p class="text-xs text-[#8C7E75] truncate mt-0.5">${user.address}</p>` : ''}
             </div>
           </div>
@@ -1140,8 +1153,8 @@
               <p class="text-[11px] text-[#7A6F67]">Saved Orders</p>
             </div>
             <div class="p-3 rounded-2xl bg-[#FAF6F2] border border-[#EFE6DF]">
-              <p class="text-lg font-bold text-[#7A9A8B]">Active</p>
-              <p class="text-[11px] text-[#7A6F67]">WhatsApp Profile</p>
+              <p class="text-lg font-bold text-[#7A9A8B]">Verified</p>
+              <p class="text-[11px] text-[#7A6F67]">Member Profile</p>
             </div>
           </div>
           <div class="flex gap-2.5 pt-1">
@@ -1155,9 +1168,9 @@
         </div>`;
     } else if (pendingOtpState) {
       body.innerHTML = `
-        <form onsubmit="verifyWhatsAppOtp(event)" class="space-y-4">
+        <form onsubmit="verifyEmailOtp(event)" class="space-y-4">
           <div class="p-3.5 rounded-2xl bg-[#EDF3F0] border border-[#C8DCD2] text-xs text-[#2B2623]">
-            We sent a 6-digit OTP to your WhatsApp <strong>${pendingOtpState.rawPhone}</strong>.
+            We sent a 6-digit OTP to <strong>${pendingOtpState.email}</strong>. Please check your inbox (or spam folder).
           </div>
           <div>
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75] mb-1">Enter 6-Digit OTP *</label>
@@ -1172,22 +1185,26 @@
         </form>`;
     } else {
       body.innerHTML = `
-        <form onsubmit="sendWhatsAppOtp(event)" class="space-y-3.5">
-          <p class="text-xs text-[#6E625B]">Sign in with your WhatsApp number to verify your account, auto-fill delivery details, and view your order history.</p>
+        <form onsubmit="sendEmailOtp(event)" class="space-y-3.5">
+          <p class="text-xs text-[#6E625B]">Sign in with your email to verify your account, auto-fill delivery details, and view your order history.</p>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75] mb-1">WhatsApp Number *</label>
-            <input id="acc-phone" type="tel" required placeholder="e.g. 077 123 4567" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-sm focus:outline-none focus:border-[#D9776C]" />
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75] mb-1">Email Address *</label>
+            <input id="acc-email" type="email" required placeholder="e.g. dilani@gmail.com" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-sm focus:outline-none focus:border-[#D9776C]" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75] mb-1">Your Name *</label>
             <input id="acc-name" type="text" required placeholder="e.g. Dilani Perera" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-sm focus:outline-none focus:border-[#D9776C]" />
           </div>
           <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75] mb-1">WhatsApp Number *</label>
+            <input id="acc-phone" type="tel" required placeholder="e.g. 077 123 4567" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-sm focus:outline-none focus:border-[#D9776C]" />
+          </div>
+          <div>
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75] mb-1">Delivery Address</label>
             <input id="acc-address" type="text" placeholder="Optional — saved for fast checkout" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-sm focus:outline-none focus:border-[#D9776C]" />
           </div>
           <button id="acc-send-btn" type="submit" class="w-full py-3.5 rounded-full bg-[#2B2623] text-white text-sm font-semibold hover:bg-[#D9776C] transition-colors">
-            ${OTP_API_URL ? 'Send WhatsApp OTP' : 'Continue with WhatsApp'}
+            ${OTP_API_URL ? 'Send Email OTP' : 'Continue with Email'}
           </button>
         </form>`;
     }
