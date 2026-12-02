@@ -218,3 +218,80 @@ input[type="range"].lt-range::-webkit-slider-thumb:hover {
 .accordion-item.open .accordion-icon {
   transform: rotate(45deg);
 }
+
+/* --- UI Polish: Focus Rings, Tactile Buttons & Elevated Cards --- */
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+input:focus, select:focus, textarea:focus {
+  box-shadow: 0 0 0 3px rgba(217, 119, 108, 0.14);
+}
+
+.product-card {
+  box-shadow: 0 4px 18px -10px rgba(43, 38, 35, 0.08);
+}
+
+.product-card:hover {
+  border-color: #E6D2C7;
+  box-shadow: 0 24px 48px -18px rgba(43, 38, 35, 0.16);
+}
+
+/* --- December Snowfall Overlay --- */
+.lt-snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.lt-snowflake {
+  position: absolute;
+  top: -12vh;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: ltSnowFall var(--fall-dur, 12s) linear var(--fall-delay, 0s) infinite;
+}
+
+.lt-snowflake-dot {
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.35) 70%, transparent 100%);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+}
+
+.lt-snowflake-glyph {
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 6px rgba(217, 119, 108, 0.28), 0 0 8px rgba(255, 255, 255, 0.85);
+  line-height: 1;
+}
+
+@keyframes ltSnowFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--flake-opacity, 0.85);
+  }
+  50% {
+    transform: translate3d(var(--sway, 28px), 50vh, 0) rotate(180deg);
+  }
+  90% {
+    opacity: var(--flake-opacity, 0.85);
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 28px) * -0.6), 112vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-snow-layer {
+    display: none;
+  }
+}

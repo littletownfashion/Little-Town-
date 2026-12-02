@@ -638,15 +638,44 @@
     }
   };
 
-  window.submitOrder = function (e) {
+  async function getNextOrderId(user) {
+    if (OTP_API_URL && user && user.email && user.sessionToken) {
+      try {
+        const res = await fetch(`${OTP_API_URL.replace(/\/$/, '')}/next-order-id`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: user.email, sessionToken: user.sessionToken })
+        });
+        const data = await res.json();
+        if (res.ok && data.orderId) return data.orderId;
+      } catch {
+        // Fallback to local counter below
+      }
+    }
+    const SEQ_KEY = 'lt_clothing_order_seq';
+    const current = Number(localStorage.getItem(SEQ_KEY));
+    const next = Number.isFinite(current) && current >= 1000 ? current + 1 : 1000;
+    localStorage.setItem(SEQ_KEY, String(next));
+    return `LT-${String(next).padStart(6, '0')}`;
+  }
+
+  window.submitOrder = async function (e) {
     e.preventDefault();
-    if (!getCurrentUser()) {
+    const user = getCurrentUser();
+    if (!user) {
       showToast('Please sign in with your email to place an order', 'info');
       openAccountModal();
       return;
     }
     const cart = getCart();
     if (cart.length === 0) return;
+
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Placing Order...';
+    }
 
     const name = document.getElementById('co-name').value.trim();
     const phone = document.getElementById('co-phone').value.trim();
@@ -667,7 +696,7 @@
         ? `🎁 FREE 8th Frock: ${window.getDesignCode(giftProd)} ${giftProd.name} (${gift.age}) — FREE`
         : null;
 
-    const orderId = 'LT-' + String(Date.now()).slice(-5);
+    const orderId = await getNextOrderId(user);
     const extra = [
       isWholesale ? `Wholesale Rate (10+): LKR 1,400/frock` : null,
       giftLine,
@@ -729,8 +758,13 @@
     if (navigator.clipboard) {
       navigator.clipboard.writeText(summary).catch(() => {});
     }
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
+    }
     const waUrl = `https://wa.me/94761212682?text=${encodeURIComponent(summary)}`;
-    window.open(waUrl, '_blank', 'noopener');
+    const win = window.open(waUrl, '_blank', 'noopener');
+    if (!win) window.location.href = waUrl;
   };
 
   window.resendOrderWhatsApp = function (orderId) {
@@ -1279,6 +1313,68 @@
     updateAccountUI();
   }
 
+  function initDecemberSnow() {
+    if (new Date().getMonth() !== 11) return; // Active only in December
+    if (document.getElementById('lt-snow-layer')) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const layer = document.createElement('div');
+    layer.id = 'lt-snow-layer';
+    layer.className = 'lt-snow-layer';
+    layer.setAttribute('aria-hidden', 'true');
+
+    const isMobile = window.innerWidth < 640;
+    const count = isMobile ? 20 : 34;
+    const glyphs = ['❄', '❅', '✦'];
+
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('span');
+      const useGlyph = i % 3 === 0;
+      const size = useGlyph ? (10 + (i % 4) * 3) : (5 + (i % 5) * 2);
+      flake.className = `lt-snowflake ${useGlyph ? 'lt-snowflake-glyph' : 'lt-snowflake-dot'}`;
+      if (useGlyph) {
+        flake.textContent = glyphs[i % glyphs.length];
+        flake.style.fontSize = `${size}px`;
+      } else {
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+      }
+      flake.style.left = `${((i * 100) / count + (Math.random() * 4 - 2)).toFixed(2)}vw`;
+      flake.style.setProperty('--fall-dur', `${(9 + Math.random() * 9).toFixed(2)}s`);
+      flake.style.setProperty('--fall-delay', `${(-Math.random() * 14).toFixed(2)}s`);
+      flake.style.setProperty('--sway', `${(Math.random() > 0.5 ? 1 : -1) * (18 + Math.round(Math.random() * 34))}px`);
+      flake.style.setProperty('--flake-opacity', (0.45 + Math.random() * 0.45).toFixed(2));
+      layer.appendChild(flake);
+    }
+
+    document.body.appendChild(layer);
+  }
+
+  function injectBackToTop() {
+    if (document.getElementById('lt-back-to-top')) return;
+    const btn = document.createElement('button');
+    btn.id = 'lt-back-to-top';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Back to top');
+    btn.className =
+      'fixed bottom-5 left-5 z-[55] w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-[#EADFD7] text-[#2B2623] shadow-lg flex items-center justify-center opacity-0 pointer-events-none translate-y-2 transition-all duration-300 hover:bg-[#2B2623] hover:text-white';
+    btn.innerHTML =
+      '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>';
+    btn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.body.appendChild(btn);
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        const show = window.scrollY > 420;
+        btn.classList.toggle('opacity-0', !show);
+        btn.classList.toggle('pointer-events-none', !show);
+        btn.classList.toggle('translate-y-2', !show);
+      },
+      { passive: true }
+    );
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     injectSharedOverlays();
     injectAccountNavButton();
@@ -1287,5 +1383,7 @@
     syncCloudOrders('list');
     initNavbar();
     initScrollReveal();
+    initDecemberSnow();
+    injectBackToTop();
   });
 })();
