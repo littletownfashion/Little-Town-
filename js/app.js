@@ -874,7 +874,7 @@
 
               <div class="mt-5">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-[#2B2623]">Select Age (1–10 Yrs)</span>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-[#2B2623]">Select Age (6M–14Y)</span>
                   <button onclick="openSizeGuide()" class="text-xs text-[#D9776C] underline">Size Guide</button>
                 </div>
                 <div id="qv-ages" class="flex flex-wrap gap-2"></div>
@@ -931,7 +931,7 @@
                 <tr><td class="py-2 pr-3 font-semibold">6–8Y</td><td class="py-2 px-3">27"</td><td class="py-2 px-3">25"</td><td class="py-2 pl-3">27"</td></tr>
                 <tr><td class="py-2 pr-3 font-semibold">8–10Y</td><td class="py-2 px-3">29.5"</td><td class="py-2 px-3">27"</td><td class="py-2 pl-3">30"</td></tr>
                 <tr><td class="py-2 pr-3 font-semibold">10–12Y</td><td class="py-2 px-3">31"</td><td class="py-2 px-3">28"</td><td class="py-2 pl-3">32"</td></tr>
-                <tr><td class="py-2 pr-3 font-semibold">12–14</td><td class="py-2 px-3">32.5"</td><td class="py-2 px-3">29"</td><td class="py-2 pl-3">34"</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">12–14Y</td><td class="py-2 px-3">32.5"</td><td class="py-2 px-3">29"</td><td class="py-2 pl-3">34"</td></tr>
               </tbody>
             </table>
           </div>
