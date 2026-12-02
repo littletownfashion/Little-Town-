@@ -1,12 +1,15 @@
 /**
- * Little Town Clothing — Cloudflare Worker for Email OTP (Brevo Free Tier)
+ * Little Town Clothing — Cloudflare Worker for Email OTP & Cloud Order History
  * Zero Node.js required. Deploy on Cloudflare Workers (Free Tier).
  *
- * Required Environment Secrets (Cloudflare Dashboard -> Settings -> Variables):
+ * Required Environment Secrets (Cloudflare Dashboard -> Settings -> Variables and Secrets):
  *   1. BREVO_API_KEY   -> Your Brevo API v3 key (300 free emails/day; works with a verified Gmail)
  *   2. SENDER_EMAIL    -> Your verified Gmail / sender address in Brevo (e.g. "upekshi12@gmail.com")
- *   3. OTP_SECRET      -> Any random secret string (e.g. "lt-secret-987654")
+ *   3. OTP_SECRET      -> Any random secret string (e.g. "lt-otp-2026-secret")
  *   4. SENDER_NAME     -> (Optional) Defaults to "Little Town Clothing"
+ *
+ * Optional KV Binding (Cloudflare Dashboard -> Settings -> Bindings -> KV Namespace):
+ *   Variable name: ORDERS_KV  -> Stores each customer's order history in the cloud
  */
 
 const CORS_HEADERS = {
@@ -16,6 +19,7 @@ const CORS_HEADERS = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -39,6 +43,26 @@ async function signHmac(secret, message) {
     .join('');
 }
 
+async function createSessionToken(secret, email) {
+  const expiresAt = Date.now() + SESSION_TTL_MS;
+  const sig = await signHmac(secret, `session:${email}:${expiresAt}`);
+  return `${expiresAt}.${sig}`;
+}
+
+async function verifySessionToken(secret, email, token) {
+  const [expiresAtStr, sig] = String(token || '').split('.');
+  const expiresAt = Number(expiresAtStr);
+  if (!expiresAt || !sig || Date.now() > expiresAt) return false;
+  const expected = await signHmac(secret, `session:${email}:${expiresAt}`);
+  return expected === sig;
+}
+
+async function getCloudOrders(env, email) {
+  if (!env.ORDERS_KV) return null;
+  const data = await env.ORDERS_KV.get(`orders:${email}`, 'json');
+  return Array.isArray(data) ? data : [];
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') {
@@ -54,6 +78,42 @@ export default {
       body = await request.json();
     } catch {
       return jsonResponse({ error: 'Invalid JSON' }, 400);
+    }
+
+    // 0. PUBLIC CUSTOMER REVIEWS (list / add)
+    if (url.pathname.endsWith('/reviews')) {
+      const action = body.action || 'list';
+      const existing = env.ORDERS_KV ? await env.ORDERS_KV.get('reviews:list', 'json') : null;
+      const current = Array.isArray(existing) ? existing : [];
+
+      if (action === 'add') {
+        const name = String(body.name || '').trim().slice(0, 60);
+        const location = String(body.location || 'Sri Lanka').trim().slice(0, 50) || 'Sri Lanka';
+        const ageBought = String(body.ageBought || '2-3Y').trim().slice(0, 16) || '2-3Y';
+        const text = String(body.text || '').trim().slice(0, 400);
+        const rating = Math.min(5, Math.max(1, Number(body.rating) || 5));
+
+        if (!name || text.length < 5) {
+          return jsonResponse({ error: 'Please enter your name and feedback' }, 400);
+        }
+
+        const review = {
+          id: `rev-${Date.now()}`,
+          name,
+          location,
+          ageBought,
+          rating,
+          text,
+          date: new Date().toLocaleDateString('en-LK', { month: 'short', day: 'numeric', year: 'numeric' })
+        };
+        const updated = [review, ...current].slice(0, 30);
+        if (env.ORDERS_KV) {
+          await env.ORDERS_KV.put('reviews:list', JSON.stringify(updated));
+        }
+        return jsonResponse({ ok: true, review, reviews: updated });
+      }
+
+      return jsonResponse({ ok: true, reviews: current });
     }
 
     const email = String(body.email || '').trim().toLowerCase();
@@ -130,7 +190,61 @@ export default {
         return jsonResponse({ error: 'Incorrect OTP code' }, 400);
       }
 
-      return jsonResponse({ ok: true, verified: true, email });
+      const sessionToken = await createSessionToken(secret, email);
+      const orders = await getCloudOrders(env, email);
+
+      return jsonResponse({
+        ok: true,
+        verified: true,
+        email,
+        sessionToken,
+        orders: orders || []
+      });
+    }
+
+    // 3. CLOUD ORDER HISTORY (list / add / clear)
+    if (url.pathname.endsWith('/orders')) {
+      const valid = await verifySessionToken(secret, email, body.sessionToken);
+      if (!valid) {
+        return jsonResponse({ error: 'Session expired. Please sign in again.' }, 401);
+      }
+      if (!env.ORDERS_KV) {
+        return jsonResponse({ ok: true, kvEnabled: false, orders: [] });
+      }
+
+      const key = `orders:${email}`;
+      const action = body.action || 'list';
+
+      if (action === 'clear') {
+        await env.ORDERS_KV.put(key, '[]');
+        return jsonResponse({ ok: true, kvEnabled: true, orders: [] });
+      }
+
+      const current = (await getCloudOrders(env, email)) || [];
+      if (action === 'add' && body.order && body.order.id) {
+        const deduped = [body.order, ...current.filter((o) => o.id !== body.order.id)].slice(0, 50);
+        await env.ORDERS_KV.put(key, JSON.stringify(deduped));
+        return jsonResponse({ ok: true, kvEnabled: true, orders: deduped });
+      }
+
+      return jsonResponse({ ok: true, kvEnabled: true, orders: current });
+    }
+
+    // 4. SEQUENTIAL ORDER NUMBER (#LT-001000+)
+    if (url.pathname.endsWith('/next-order-id')) {
+      const valid = await verifySessionToken(secret, email, body.sessionToken);
+      if (!valid) {
+        return jsonResponse({ error: 'Session expired. Please sign in again.' }, 401);
+      }
+      if (!env.ORDERS_KV) {
+        return jsonResponse({ ok: true, kvEnabled: false, orderId: 'LT-001000' });
+      }
+      const raw = await env.ORDERS_KV.get('order_counter');
+      const current = Number.isFinite(Number(raw)) && Number(raw) >= 999 ? Number(raw) : 999;
+      const next = current + 1;
+      await env.ORDERS_KV.put('order_counter', String(next));
+      const orderId = `LT-${String(next).padStart(6, '0')}`;
+      return jsonResponse({ ok: true, kvEnabled: true, orderId });
     }
 
     return jsonResponse({ error: 'Not found' }, 404);
