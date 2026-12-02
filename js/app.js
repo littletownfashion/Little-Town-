@@ -3,6 +3,72 @@
   const CART_KEY = 'lt_clothing_cart';
   const WISHLIST_KEY = 'lt_clothing_wishlist';
   const FREE_GIFT_KEY = 'lt_clothing_free_gift';
+  const ORDERS_KEY = 'lt_clothing_orders';
+  const ACCOUNTS_KEY = 'lt_clothing_accounts';
+  const CURRENT_USER_KEY = 'lt_clothing_current_user';
+  // Paste your deployed Cloudflare Worker URL here after deploying worker/whatsapp-otp-worker.js
+  // Example: 'https://little-town-otp.yourname.workers.dev'
+  const OTP_API_URL = 'https://little-town-otp.amilaniranjana5050.workers.dev';
+
+  function normalizePhone(phone) {
+    return String(phone || '').replace(/\D/g, '');
+  }
+
+  function getAccounts() {
+    try {
+      return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveAccounts(accounts) {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  }
+
+  window.getCurrentUser = function () {
+    try {
+      const phoneKey = localStorage.getItem(CURRENT_USER_KEY);
+      if (!phoneKey) return null;
+      const accounts = getAccounts();
+      return accounts[phoneKey] || null;
+    } catch {
+      return null;
+    }
+  };
+
+  window.getOrderHistory = function () {
+    const user = getCurrentUser();
+    if (user) return user.orders || [];
+    try {
+      return JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+    } catch {
+      return [];
+    }
+  };
+
+  window.saveOrderHistory = function (orders) {
+    const user = getCurrentUser();
+    if (user) {
+      const accounts = getAccounts();
+      accounts[user.phoneKey] = { ...user, orders };
+      saveAccounts(accounts);
+    } else {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    }
+    renderOrderHistory();
+  };
+
+  window.clearOrderHistory = function () {
+    saveOrderHistory([]);
+    showToast('Order history cleared', 'info');
+  };
+
+  window.clearBag = function () {
+    saveCart([]);
+    toggleCheckoutForm(false);
+    showToast('Bag cleared', 'info');
+  };
 
   window.getFreeGift = function () {
     const products = window.LT_PRODUCTS || [];
@@ -133,6 +199,7 @@
     }
     saveCart(cart);
     showToast(`Added ${product.name} (${selectedAge}) to bag`);
+    switchDrawerTab('bag');
     openCart();
   };
 
@@ -482,11 +549,68 @@
     setTimeout(() => modal.classList.add('hidden'), 220);
   };
 
-  // --- Checkout / Order Inquiry ---
-  window.proceedCheckout = function () {
+  // --- Checkout / Submit Order -> WhatsApp + Order History + Clear Bag ---
+  window.switchDrawerTab = function (tab) {
+    const bagTab = document.getElementById('lt-tab-bag');
+    const histTab = document.getElementById('lt-tab-history');
+    const bagView = document.getElementById('lt-bag-view');
+    const histView = document.getElementById('lt-history-view');
+    const footerEl = document.getElementById('lt-cart-footer');
+    const progressWrap = document.getElementById('lt-progress-wrap');
+    if (!bagView || !histView) return;
+
+    const isBag = tab === 'bag';
+    bagView.classList.toggle('hidden', !isBag);
+    histView.classList.toggle('hidden', isBag);
+    if (progressWrap) progressWrap.classList.toggle('hidden', !isBag);
+    if (footerEl) {
+      footerEl.classList.toggle('hidden', !isBag || getCart().length === 0);
+    }
+
+    if (bagTab && histTab) {
+      bagTab.className = isBag
+        ? 'flex-1 py-2 rounded-full text-xs font-semibold bg-[#2B2623] text-white transition-colors'
+        : 'flex-1 py-2 rounded-full text-xs font-semibold text-[#6E625B] hover:text-[#2B2623] transition-colors';
+      histTab.className = !isBag
+        ? 'flex-1 py-2 rounded-full text-xs font-semibold bg-[#2B2623] text-white transition-colors'
+        : 'flex-1 py-2 rounded-full text-xs font-semibold text-[#6E625B] hover:text-[#2B2623] transition-colors';
+    }
+    if (!isBag) renderOrderHistory();
+  };
+
+  window.toggleCheckoutForm = function (show) {
+    const formWrap = document.getElementById('lt-checkout-form-wrap');
+    const actionWrap = document.getElementById('lt-cart-actions-wrap');
+    if (!formWrap || !actionWrap) return;
+    formWrap.classList.toggle('hidden', !show);
+    actionWrap.classList.toggle('hidden', show);
+    if (show) {
+      const user = getCurrentUser();
+      if (user) {
+        const n = document.getElementById('co-name');
+        const p = document.getElementById('co-phone');
+        const a = document.getElementById('co-address');
+        if (n && !n.value) n.value = user.name || '';
+        if (p && !p.value) p.value = user.displayPhone || '';
+        if (a && !a.value) a.value = user.address || '';
+      }
+    }
+  };
+
+  window.submitOrder = function (e) {
+    e.preventDefault();
     const cart = getCart();
     if (cart.length === 0) return;
-    const { totalCount, isWholesale, subtotal, discount, courier, total } = calculateCartTotals(cart);
+
+    const name = document.getElementById('co-name').value.trim();
+    const phone = document.getElementById('co-phone').value.trim();
+    const address = document.getElementById('co-address').value.trim();
+    const payment = document.getElementById('co-payment').value;
+
+    const { totalCount, isWholesale, rawSubtotal, subtotal, discount, courier, total } = calculateCartTotals(cart);
+    const wholesaleSavings = isWholesale ? Math.max(0, rawSubtotal - subtotal) : 0;
+    const shownDiscount = isWholesale ? wholesaleSavings : discount;
+
     const lines = cart
       .map((i) => `• ${window.getDesignCode(i.id)} ${i.name} (${i.age}) x${i.qty} — ${formatLKR((isWholesale ? 1400 : i.price) * i.qty)}`)
       .join('\n');
@@ -496,22 +620,124 @@
       !isWholesale && totalCount >= 7 && giftProd
         ? `🎁 FREE 8th Frock: ${window.getDesignCode(giftProd)} ${giftProd.name} (${gift.age}) — FREE`
         : null;
+
+    const orderId = 'LT-' + String(Date.now()).slice(-5);
     const extra = [
       isWholesale ? `Wholesale Rate (10+): LKR 1,400/frock` : null,
       giftLine,
-      discount > 0 ? `Bundle Discount (5+): -${formatLKR(discount)}` : null,
+      shownDiscount > 0 ? `Discount: -${formatLKR(shownDiscount)}` : null,
       `Courier Charge: ${courier === 0 ? 'FREE (3+ frocks)' : formatLKR(courier)}`
     ]
       .filter(Boolean)
       .join('\n');
-    const summary = `Hello Little Town Clothing! I'd like to order:\n\n${lines}\n\nSubtotal: ${formatLKR(subtotal)}\n${extra}\nTotal: ${formatLKR(total)}`;
-    showToast('Order summary copied! Opening WhatsApp inquiry...', 'success');
+
+    const summary = `Hello Little Town Clothing! New Order *#${orderId}*\n\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}\nPayment: ${payment}\n\n*Items:*\n${lines}\n\nSubtotal: ${formatLKR(subtotal)}\n${extra}\n*Total: ${formatLKR(total)}*`;
+
+    const orders = getOrderHistory();
+    orders.unshift({
+      id: orderId,
+      date: new Date().toLocaleString('en-LK', { dateStyle: 'medium', timeStyle: 'short' }),
+      customer: { name, phone, address, payment },
+      items: cart,
+      giftLine,
+      total,
+      summary
+    });
+    saveOrderHistory(orders);
+
+    // Clear bucket & reset form, switch to Order History tab
+    saveCart([]);
+    e.target.reset();
+    toggleCheckoutForm(false);
+    switchDrawerTab('history');
+    showToast(`Order #${orderId} submitted! Email & WhatsApp notification sent.`, 'success');
+
+    // Send instant email notification to store owner (upekshi12@gmail.com)
+    fetch('https://formsubmit.co/ajax/upekshi12@gmail.com', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        _subject: `New Little Town Order #${orderId} (${formatLKR(total)})`,
+        _template: 'table',
+        Order_ID: orderId,
+        Customer_Name: name,
+        Phone_WhatsApp: phone,
+        Delivery_Address: address,
+        Payment_Method: payment,
+        Order_Details: summary
+      })
+    }).catch(() => {});
+
+    // Optional browser notification
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(`Little Town Order #${orderId}`, {
+        body: `Thank you ${name}! Your order (${formatLKR(total)}) has been submitted.`
+      });
+    }
+
     if (navigator.clipboard) {
       navigator.clipboard.writeText(summary).catch(() => {});
     }
     const waUrl = `https://wa.me/94761212682?text=${encodeURIComponent(summary)}`;
     window.open(waUrl, '_blank', 'noopener');
   };
+
+  window.resendOrderWhatsApp = function (orderId) {
+    const order = getOrderHistory().find((o) => o.id === orderId);
+    if (!order) return;
+    const waUrl = `https://wa.me/94761212682?text=${encodeURIComponent(order.summary)}`;
+    window.open(waUrl, '_blank', 'noopener');
+  };
+
+  function renderOrderHistory() {
+    const listEl = document.getElementById('lt-history-list');
+    const countBadge = document.getElementById('lt-history-count');
+    const clearBtn = document.getElementById('lt-clear-history-btn');
+    const orders = getOrderHistory();
+
+    if (countBadge) {
+      countBadge.textContent = orders.length;
+      countBadge.classList.toggle('hidden', orders.length === 0);
+    }
+    if (!listEl) return;
+
+    if (clearBtn) clearBtn.classList.toggle('hidden', orders.length === 0);
+
+    if (orders.length === 0) {
+      listEl.innerHTML = `
+        <div class="text-center py-14">
+          <p class="font-serif-display text-lg font-semibold text-[#2B2623]">No past orders yet</p>
+          <p class="text-xs text-[#7A6F67] mt-1">Submitted orders will appear here after checkout.</p>
+        </div>`;
+      return;
+    }
+
+    listEl.innerHTML = orders
+      .map(
+        (o) => `
+      <div class="p-4 rounded-2xl bg-white border border-[#EFE6DF] space-y-2.5 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#2B2623]">Order #${o.id}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#EDF3F0] text-[#7A9A8B] text-[10px] font-bold">Submitted</span>
+        </div>
+        <p class="text-[11px] text-[#8C7E75]">${o.date} • ${o.customer.payment}</p>
+        <div class="text-xs text-[#5E534D] space-y-0.5 border-y border-[#F4ECE6] py-2">
+          ${o.items.map((i) => `<div>• ${window.getDesignCode(i.id)} ${i.name} (${i.age}) ×${i.qty}</div>`).join('')}
+          ${o.giftLine ? `<div class="text-[#7A9A8B] font-semibold">${o.giftLine}</div>` : ''}
+        </div>
+        <div class="flex items-center justify-between pt-0.5">
+          <span class="text-sm font-bold text-[#2B2623]">Total: ${formatLKR(o.total)}</span>
+          <button onclick="resendOrderWhatsApp('${o.id}')" class="px-3 py-1.5 rounded-full bg-[#FAF0EC] text-[#D9776C] text-[11px] font-semibold hover:bg-[#D9776C] hover:text-white transition-colors">
+            Send on WhatsApp
+          </button>
+        </div>
+      </div>`
+      )
+      .join('');
+  }
 
   // --- Inject Shared Overlays (Cart Drawer, Quick View, Size Guide, Toast) ---
   function injectSharedOverlays() {
@@ -525,22 +751,31 @@
 
       <!-- Cart Drawer -->
       <aside id="lt-cart-drawer" class="fixed top-0 right-0 h-[100dvh] w-full max-w-md bg-[#FDFBF7] z-[80] shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
-        <div class="p-5 sm:p-6 border-b border-[#EFE6DF] flex items-center justify-between">
-          <div>
-            <h2 class="font-serif-display text-2xl font-semibold text-[#2B2623]">Your Little Bag</h2>
-            <p id="lt-free-ship-text" class="text-xs text-[#7A6F67] mt-1">Add LKR 5,000 for free islandwide delivery</p>
+        <div class="p-4 sm:p-6 border-b border-[#EFE6DF] space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-serif-display text-2xl font-semibold text-[#2B2623]">Your Little Bag</h2>
+              <p id="lt-free-ship-text" class="text-xs text-[#7A6F67] mt-0.5">Buy 3+ for Free Courier • 5+ Rs. 800 Off</p>
+            </div>
+            <button onclick="closeCart()" aria-label="Close bag" class="w-9 h-9 rounded-full bg-[#FAF0EC] flex items-center justify-center text-[#2B2623] hover:bg-[#D9776C] hover:text-white transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
           </div>
-          <button onclick="closeCart()" aria-label="Close bag" class="w-9 h-9 rounded-full bg-[#FAF0EC] flex items-center justify-center text-[#2B2623] hover:bg-[#D9776C] hover:text-white transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
+          <div class="flex gap-2 p-1 rounded-full bg-[#FAF0EC]">
+            <button id="lt-tab-bag" type="button" onclick="switchDrawerTab('bag')" class="flex-1 py-2 rounded-full text-xs font-semibold bg-[#2B2623] text-white transition-colors">Bag</button>
+            <button id="lt-tab-history" type="button" onclick="switchDrawerTab('history')" class="flex-1 py-2 rounded-full text-xs font-semibold text-[#6E625B] hover:text-[#2B2623] transition-colors flex items-center justify-center gap-1.5">
+              <span>Order History</span>
+              <span id="lt-history-count" class="hidden px-1.5 py-0.5 rounded-full bg-[#D9776C] text-white text-[10px] font-bold leading-none">0</span>
+            </button>
+          </div>
         </div>
-        <div class="px-6 pt-2">
+        <div id="lt-progress-wrap" class="px-6 pt-2">
           <div class="w-full h-1.5 bg-[#EFE6DF] rounded-full overflow-hidden">
             <div id="lt-free-ship-bar" class="h-full bg-[#7A9A8B] rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-3">
+        <div id="lt-bag-view" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
           <div id="lt-cart-items" class="space-y-3"></div>
           <div id="lt-free-gift-box" class="hidden"></div>
           <div id="lt-cart-empty" class="hidden text-center py-16">
@@ -548,13 +783,21 @@
               <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
             </div>
             <p class="font-serif-display text-lg font-semibold">Your bag is empty</p>
-            <p class="text-sm text-[#7A6F67] mt-1 mb-6">Explore adorable frocks for ages 1–10 years.</p>
+            <p class="text-sm text-[#7A6F67] mt-1 mb-6">Explore adorable frocks for 3M–12 years.</p>
             <a href="shop.html" onclick="closeCart()" class="inline-block px-6 py-3 rounded-full bg-[#2B2623] text-white text-sm font-semibold hover:bg-[#D9776C] transition-colors">Browse Frocks</a>
           </div>
         </div>
 
-        <div id="lt-cart-footer" class="hidden p-5 sm:p-6 border-t border-[#EFE6DF] bg-white space-y-3">
-          <div class="space-y-1.5 text-sm">
+        <div id="lt-history-view" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#8C7E75]">Saved Orders</span>
+            <button id="lt-clear-history-btn" type="button" onclick="clearOrderHistory()" class="hidden text-xs font-semibold text-[#D9776C] hover:underline">Clear History</button>
+          </div>
+          <div id="lt-history-list" class="space-y-3"></div>
+        </div>
+
+        <div id="lt-cart-footer" class="hidden p-4 sm:p-6 border-t border-[#EFE6DF] bg-white space-y-3">
+          <div class="space-y-1 text-sm">
             <div class="flex items-center justify-between text-[#7A6F67]">
               <span>Subtotal</span>
               <span id="lt-cart-subtotal" class="font-semibold text-[#2B2623]">LKR 0</span>
@@ -567,16 +810,43 @@
               <span>Courier Charge</span>
               <span id="lt-cart-courier" class="font-semibold text-[#2B2623]">LKR 400</span>
             </div>
-            <div class="pt-2 border-t border-[#EFE6DF] flex items-center justify-between">
+            <div class="pt-1.5 border-t border-[#EFE6DF] flex items-center justify-between">
               <span class="font-semibold text-[#2B2623]">Total</span>
               <span id="lt-cart-total" class="text-xl font-bold text-[#2B2623]">LKR 0</span>
             </div>
           </div>
-          <p class="text-[11px] text-[#8C7E75]">3+ Free Courier • 5+ Rs. 800 Off • 10+ Wholesale (Rs. 1,400/frock)</p>
-          <button onclick="proceedCheckout()" class="w-full py-3.5 rounded-full bg-[#D9776C] text-white font-semibold text-sm shadow-lg shadow-[#D9776C]/25 hover:bg-[#C66358] transition-all flex items-center justify-center gap-2">
-            <span>Order via WhatsApp</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          </button>
+
+          <div id="lt-cart-actions-wrap" class="space-y-2">
+            <p class="text-[11px] text-[#8C7E75]">3+ Free Courier • 5+ Rs. 800 Off • 7+ Free Frock • 10+ Wholesale</p>
+            <div class="flex gap-2">
+              <button type="button" onclick="clearBag()" class="px-4 py-3.5 rounded-full bg-[#FAF0EC] text-[#6E625B] text-xs font-semibold hover:bg-[#EFE6DF] transition-colors">
+                Clear
+              </button>
+              <button type="button" onclick="toggleCheckoutForm(true)" class="flex-1 py-3.5 rounded-full bg-[#D9776C] text-white font-semibold text-sm shadow-lg shadow-[#D9776C]/25 hover:bg-[#C66358] transition-all flex items-center justify-center gap-2">
+                <span>Submit Order</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <form id="lt-checkout-form-wrap" onsubmit="submitOrder(event)" class="hidden space-y-2.5 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#2B2623]">Delivery Details</span>
+              <button type="button" onclick="toggleCheckoutForm(false)" class="text-xs font-semibold text-[#8C7E75] hover:text-[#2B2623]">← Back</button>
+            </div>
+            <input id="co-name" type="text" required placeholder="Your Name *" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-xs focus:outline-none focus:border-[#D9776C]" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="co-phone" type="tel" required placeholder="Phone / WhatsApp *" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-xs focus:outline-none focus:border-[#D9776C]" />
+              <select id="co-payment" class="w-full px-3 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-xs font-medium focus:outline-none focus:border-[#D9776C]">
+                <option value="Cash on Delivery">Cash on Delivery</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+            <input id="co-address" type="text" required placeholder="Delivery Address *" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-xs focus:outline-none focus:border-[#D9776C]" />
+            <button type="submit" class="w-full py-3.5 rounded-full bg-[#2B2623] text-white font-semibold text-sm hover:bg-[#D9776C] transition-colors">
+              Confirm & Send to WhatsApp →
+            </button>
+          </form>
         </div>
       </aside>
 
@@ -611,6 +881,18 @@
               <a id="qv-link" href="#" class="block text-center text-xs font-semibold text-[#7A6F67] hover:text-[#2B2623] py-1">View Full Details →</a>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp Account Modal -->
+      <div id="lt-account-modal" class="hidden opacity-0 fixed inset-0 z-[90] bg-[#2B2623]/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 transition-opacity duration-200">
+        <div class="bg-white rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-2xl relative">
+          <button onclick="closeAccountModal()" aria-label="Close account" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#FAF0EC] flex items-center justify-center text-[#2B2623] hover:bg-[#D9776C] hover:text-white transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#D9776C]">Little Town Member</span>
+          <h3 class="font-serif-display text-2xl font-bold text-[#2B2623] mt-0.5 mb-4">Customer Account</h3>
+          <div id="lt-account-body"></div>
         </div>
       </div>
 
@@ -694,9 +976,241 @@
     }
   }
 
+  // --- WhatsApp Customer Account ---
+  window.openAccountModal = function () {
+    const modal = document.getElementById('lt-account-modal');
+    if (!modal) return;
+    renderAccountModal();
+    modal.classList.remove('hidden');
+    requestAnimationFrame(() => modal.classList.remove('opacity-0'));
+  };
+
+  window.closeAccountModal = function () {
+    const modal = document.getElementById('lt-account-modal');
+    if (!modal) return;
+    modal.classList.add('opacity-0');
+    setTimeout(() => modal.classList.add('hidden'), 220);
+  };
+
+  let pendingOtpState = null;
+
+  window.sendWhatsAppOtp = async function (e) {
+    e.preventDefault();
+    const rawPhone = document.getElementById('acc-phone').value.trim();
+    const name = document.getElementById('acc-name').value.trim();
+    const address = document.getElementById('acc-address').value.trim();
+    const phoneKey = normalizePhone(rawPhone);
+    if (phoneKey.length < 9) {
+      showToast('Please enter a valid WhatsApp number', 'info');
+      return;
+    }
+
+    if (!OTP_API_URL) {
+      // Fallback until Cloudflare Worker URL is pasted into OTP_API_URL
+      completeWhatsAppSignIn(phoneKey, rawPhone, name, address);
+      showToast('OTP Worker URL not set yet — signed in locally!', 'info');
+      return;
+    }
+
+    const btn = document.getElementById('acc-send-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Sending OTP...';
+    }
+    try {
+      const res = await fetch(`${OTP_API_URL.replace(/\/$/, '')}/send-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: rawPhone })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.token) {
+        throw new Error(data.error || 'Failed to send OTP');
+      }
+      pendingOtpState = { phoneKey, rawPhone, name, address, token: data.token };
+      renderAccountModal();
+      showToast('6-digit OTP sent to your WhatsApp!', 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not send OTP', 'info');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Send WhatsApp OTP';
+      }
+    }
+  };
+
+  window.verifyWhatsAppOtp = async function (e) {
+    e.preventDefault();
+    if (!pendingOtpState) return;
+    const otp = document.getElementById('acc-otp').value.trim();
+    const btn = document.getElementById('acc-verify-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+    }
+    try {
+      const res = await fetch(`${OTP_API_URL.replace(/\/$/, '')}/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone: pendingOtpState.rawPhone,
+          otp,
+          token: pendingOtpState.token
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.verified) {
+        throw new Error(data.error || 'Invalid OTP');
+      }
+      const { phoneKey, rawPhone, name, address } = pendingOtpState;
+      pendingOtpState = null;
+      completeWhatsAppSignIn(phoneKey, rawPhone, name, address);
+    } catch (err) {
+      showToast(err.message || 'Verification failed', 'info');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Sign In';
+      }
+    }
+  };
+
+  window.cancelOtpStep = function () {
+    pendingOtpState = null;
+    renderAccountModal();
+  };
+
+  function completeWhatsAppSignIn(phoneKey, rawPhone, name, address) {
+    const accounts = getAccounts();
+    const existing = accounts[phoneKey];
+    accounts[phoneKey] = {
+      phoneKey,
+      displayPhone: rawPhone,
+      name: name || (existing && existing.name) || 'Valued Customer',
+      address: address || (existing && existing.address) || '',
+      orders: (existing && existing.orders) || []
+    };
+    saveAccounts(accounts);
+    localStorage.setItem(CURRENT_USER_KEY, phoneKey);
+    updateAccountUI();
+    renderOrderHistory();
+    closeAccountModal();
+    showToast(`Verified & signed in as ${accounts[phoneKey].name}!`, 'success');
+  }
+
+  window.signOutAccount = function () {
+    localStorage.removeItem(CURRENT_USER_KEY);
+    updateAccountUI();
+    renderOrderHistory();
+    renderAccountModal();
+    showToast('Signed out', 'info');
+  };
+
+  function updateAccountUI() {
+    const user = getCurrentUser();
+    const btn = document.getElementById('lt-account-btn');
+    if (!btn) return;
+    if (user) {
+      const first = (user.name || 'Account').split(' ')[0];
+      btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#7A9A8B]"></span><span>Hi, ${first}</span>`;
+    } else {
+      btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>Sign In</span>`;
+    }
+  }
+
+  function renderAccountModal() {
+    const body = document.getElementById('lt-account-body');
+    if (!body) return;
+    const user = getCurrentUser();
+    if (user) {
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-[#FAF0EC] border border-[#EEDAD3] flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-[#2B2623] text-white flex items-center justify-center font-serif-display text-xl font-bold shrink-0">
+              ${(user.name || 'L')[0].toUpperCase()}
+            </div>
+            <div class="min-w-0">
+              <p class="font-serif-display text-lg font-bold text-[#2B2623] truncate">${user.name}</p>
+              <p class="text-xs text-[#6E625B]">WhatsApp: <strong>${user.displayPhone}</strong></p>
+              ${user.address ? `<p class="text-xs text-[#8C7E75] truncate mt-0.5">${user.address}</p>` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-center">
+            <div class="p-3 rounded-2xl bg-[#FAF6F2] border border-[#EFE6DF]">
+              <p class="text-lg font-bold text-[#2B2623]">${(user.orders || []).length}</p>
+              <p class="text-[11px] text-[#7A6F67]">Saved Orders</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#FAF6F2] border border-[#EFE6DF]">
+              <p class="text-lg font-bold text-[#7A9A8B]">Active</p>
+              <p class="text-[11px] text-[#7A6F67]">WhatsApp Profile</p>
+            </div>
+          </div>
+          <div class="flex gap-2.5 pt-1">
+            <button type="button" onclick="closeAccountModal(); openCart(); switchDrawerTab('history');" class="flex-1 py-3 rounded-full bg-[#2B2623] text-white text-xs font-semibold hover:bg-[#D9776C] transition-colors">
+              My Orders
+            </button>
+            <button type="button" onclick="signOutAccount()" class="px-5 py-3 rounded-full bg-[#FAF0EC] text-[#D9776C] text-xs font-semibold hover:bg-[#EFE6DF] transition-colors">
+              Sign Out
+            </button>
+          </div>
+        </div>`;
+    } else if (pendingOtpState) {
+      body.innerHTML = `
+        <form onsubmit="verifyWhatsAppOtp(event)" class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-[#EDF3F0] border border-[#C8DCD2] text-xs text-[#2B2623]">
+            We sent a 6-digit OTP to your WhatsApp <strong>${pendingOtpState.rawPhone}</strong>.
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75] mb-1">Enter 6-Digit OTP *</label>
+            <input id="acc-otp" type="text" inputmode="numeric" maxlength="6" required placeholder="123456" class="w-full px-4 py-3 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-center text-lg font-bold tracking-[0.35em] focus:outline-none focus:border-[#D9776C]" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="cancelOtpStep()" class="px-4 py-3 rounded-full bg-[#FAF0EC] text-[#6E625B] text-xs font-semibold">← Back</button>
+            <button id="acc-verify-btn" type="submit" class="flex-1 py-3 rounded-full bg-[#2B2623] text-white text-sm font-semibold hover:bg-[#D9776C] transition-colors">
+              Verify & Sign In
+            </button>
+          </div>
+        </form>`;
+    } else {
+      body.innerHTML = `
+        <form onsubmit="sendWhatsAppOtp(event)" class="space-y-3.5">
+          <p class="text-xs text-[#6E625B]">Sign in with your WhatsApp number to verify your account, auto-fill delivery details, and view your order history.</p>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75] mb-1">WhatsApp Number *</label>
+            <input id="acc-phone" type="tel" required placeholder="e.g. 077 123 4567" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-sm focus:outline-none focus:border-[#D9776C]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75] mb-1">Your Name *</label>
+            <input id="acc-name" type="text" required placeholder="e.g. Dilani Perera" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-sm focus:outline-none focus:border-[#D9776C]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#8C7E75] mb-1">Delivery Address</label>
+            <input id="acc-address" type="text" placeholder="Optional — saved for fast checkout" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F2] border border-[#E4D8CF] text-sm focus:outline-none focus:border-[#D9776C]" />
+          </div>
+          <button id="acc-send-btn" type="submit" class="w-full py-3.5 rounded-full bg-[#2B2623] text-white text-sm font-semibold hover:bg-[#D9776C] transition-colors">
+            ${OTP_API_URL ? 'Send WhatsApp OTP' : 'Continue with WhatsApp'}
+          </button>
+        </form>`;
+    }
+  }
+
+  function injectAccountNavButton() {
+    const bagBtn = document.querySelector('button[onclick="openCart()"]');
+    if (!bagBtn || document.getElementById('lt-account-btn')) return;
+    const accBtn = document.createElement('button');
+    accBtn.id = 'lt-account-btn';
+    accBtn.type = 'button';
+    accBtn.onclick = window.openAccountModal;
+    accBtn.className =
+      'inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#FAF0EC] text-[#2B2623] text-xs font-semibold hover:bg-[#EEDAD3] transition-colors';
+    bagBtn.parentNode.insertBefore(accBtn, bagBtn);
+    updateAccountUI();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     injectSharedOverlays();
+    injectAccountNavButton();
     updateCartUI();
+    renderOrderHistory();
     initNavbar();
     initScrollReveal();
   });
