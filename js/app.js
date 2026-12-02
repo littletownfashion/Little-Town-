@@ -64,8 +64,39 @@
     renderOrderHistory();
   };
 
+  async function syncCloudOrders(action = 'list', order = null) {
+    if (!OTP_API_URL) return;
+    const user = getCurrentUser();
+    if (!user || !user.email || !user.sessionToken) return;
+    try {
+      const res = await fetch(`${OTP_API_URL.replace(/\/$/, '')}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: user.email,
+          sessionToken: user.sessionToken,
+          action,
+          order
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.kvEnabled && Array.isArray(data.orders)) {
+        const accounts = getAccounts();
+        const key = user.accountKey || user.phoneKey;
+        if (accounts[key]) {
+          accounts[key] = { ...accounts[key], orders: data.orders };
+          saveAccounts(accounts);
+          renderOrderHistory();
+        }
+      }
+    } catch {
+      // Keep local orders if offline
+    }
+  }
+
   window.clearOrderHistory = function () {
     saveOrderHistory([]);
+    syncCloudOrders('clear');
     showToast('Order history cleared', 'info');
   };
 
@@ -184,6 +215,11 @@
 
   // --- Cart Operations ---
   window.addToCart = function (productId, age = null, qty = 1) {
+    if (!getCurrentUser()) {
+      showToast('Please sign in with your email first to add items & order', 'info');
+      openAccountModal();
+      return;
+    }
     const product = (window.LT_PRODUCTS || []).find((p) => p.id === productId);
     if (!product) return;
     const selectedAge = age || product.ages[0];
@@ -604,6 +640,11 @@
 
   window.submitOrder = function (e) {
     e.preventDefault();
+    if (!getCurrentUser()) {
+      showToast('Please sign in with your email to place an order', 'info');
+      openAccountModal();
+      return;
+    }
     const cart = getCart();
     if (cart.length === 0) return;
 
@@ -638,8 +679,7 @@
 
     const summary = `Hello Little Town Clothing! New Order *#${orderId}*\n\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}\nPayment: ${payment}\n\n*Items:*\n${lines}\n\nSubtotal: ${formatLKR(subtotal)}\n${extra}\n*Total: ${formatLKR(total)}*`;
 
-    const orders = getOrderHistory();
-    orders.unshift({
+    const newOrder = {
       id: orderId,
       date: new Date().toLocaleString('en-LK', { dateStyle: 'medium', timeStyle: 'short' }),
       customer: { name, phone, address, payment },
@@ -647,8 +687,11 @@
       giftLine,
       total,
       summary
-    });
+    };
+    const orders = getOrderHistory();
+    orders.unshift(newOrder);
     saveOrderHistory(orders);
+    syncCloudOrders('add', newOrder);
 
     // Clear bucket & reset form, switch to Order History tab
     saveCart([]);
@@ -1075,7 +1118,7 @@
       }
       const { email, rawPhone, name, address } = pendingOtpState;
       pendingOtpState = null;
-      completeEmailSignIn(email, rawPhone, name, address);
+      completeEmailSignIn(email, rawPhone, name, address, data.sessionToken, data.orders);
     } catch (err) {
       showToast(err.message || 'Verification failed', 'info');
       if (btn) {
@@ -1090,16 +1133,23 @@
     renderAccountModal();
   };
 
-  function completeEmailSignIn(email, rawPhone, name, address) {
+  function completeEmailSignIn(email, rawPhone, name, address, sessionToken = null, cloudOrders = null) {
     const accounts = getAccounts();
     const existing = accounts[email];
+    const localOrders = (existing && existing.orders) || [];
+    let mergedOrders = localOrders;
+    if (Array.isArray(cloudOrders)) {
+      const seen = new Set(cloudOrders.map((o) => o.id));
+      mergedOrders = [...cloudOrders, ...localOrders.filter((o) => !seen.has(o.id))];
+    }
     accounts[email] = {
       accountKey: email,
       email,
+      sessionToken: sessionToken || (existing && existing.sessionToken) || null,
       displayPhone: rawPhone || (existing && existing.displayPhone) || '',
       name: name || (existing && existing.name) || 'Valued Customer',
       address: address || (existing && existing.address) || '',
-      orders: (existing && existing.orders) || []
+      orders: mergedOrders
     };
     saveAccounts(accounts);
     localStorage.setItem(CURRENT_USER_KEY, email);
@@ -1120,6 +1170,11 @@
   function updateAccountUI() {
     const user = getCurrentUser();
     const btn = document.getElementById('lt-account-btn');
+    const bagBtn = document.querySelector('button[onclick="openCart()"]');
+    if (bagBtn) {
+      bagBtn.classList.toggle('hidden', !user);
+      bagBtn.classList.toggle('inline-flex', Boolean(user));
+    }
     if (!btn) return;
     if (user) {
       const first = (user.name || 'Account').split(' ')[0];
@@ -1229,6 +1284,7 @@
     injectAccountNavButton();
     updateCartUI();
     renderOrderHistory();
+    syncCloudOrders('list');
     initNavbar();
     initScrollReveal();
   });
