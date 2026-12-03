@@ -434,25 +434,45 @@
   }
 
   // --- Product Card Component ---
+  window.toggleCardPhoto = function (e, productId) {
+    e.preventDefault();
+    e.stopPropagation();
+    const cardImg = document.querySelector(`[data-card-alt-img="${productId}"]`);
+    const label = document.querySelector(`[data-card-photo-label="${productId}"]`);
+    if (!cardImg) return;
+    const showingAlt = cardImg.classList.contains('opacity-100');
+    cardImg.classList.toggle('opacity-100', !showingAlt);
+    cardImg.classList.toggle('opacity-0', showingAlt);
+    if (label) label.textContent = showingAlt ? '1/2' : '2/2';
+  };
+
   window.renderProductCard = function (product, delayIndex = 0) {
     const wishlist = getWishlist();
     const isSaved = wishlist.includes(product.id);
     const delayClass = delayIndex > 0 ? `reveal-delay-${Math.min(delayIndex, 4)}` : '';
     const ageRangeText = `${product.ages[0]} – ${product.ages[product.ages.length - 1]}`;
     const designCode = window.getDesignCode(product);
+    const altImage = product.gallery && product.gallery.length > 1 ? product.gallery[1] : null;
 
     return `
       <article class="product-card reveal ${delayClass} group relative bg-white rounded-3xl border border-[#EFE6DF] overflow-hidden flex flex-col">
         <div class="relative aspect-[4/5] bg-[#FAF5F0] overflow-hidden">
-          <a href="product.html?id=${product.id}" class="block w-full h-full">
+          <a href="product.html?id=${product.id}" class="block w-full h-full relative">
             <img src="${product.image}" alt="${product.name}" loading="lazy" class="product-img w-full h-full object-cover">
+            ${
+              altImage
+                ? `<img data-card-alt-img="${product.id}" src="${altImage}" alt="${product.name} alternate view" loading="lazy" class="product-img absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500">`
+                : ''
+            }
           </a>
           <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5">
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide bg-[#2B2623] text-white shadow-sm">${designCode}</span>
             ${
-              product.badge
-                ? `<span class="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-white/95 text-[#2B2623] shadow-sm backdrop-blur-sm">${product.badge}</span>`
-                : ''
+              altImage
+                ? `<button type="button" onclick="toggleCardPhoto(event, '${product.id}')" title="Switch photo" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-[#2B2623] shadow-sm backdrop-blur-sm hover:bg-[#D9776C] hover:text-white transition-colors"><span data-card-photo-label="${product.id}">1/2</span> ↻</button>`
+                : product.badge
+                  ? `<span class="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-white/95 text-[#2B2623] shadow-sm backdrop-blur-sm">${product.badge}</span>`
+                  : ''
             }
           </div>
           <button
@@ -523,6 +543,25 @@
 
     document.getElementById('qv-image').src = product.image;
     document.getElementById('qv-image').alt = product.name;
+    const qvGallery = document.getElementById('qv-gallery');
+    if (qvGallery) {
+      if (product.gallery && product.gallery.length > 1) {
+        qvGallery.classList.remove('hidden');
+        qvGallery.innerHTML = product.gallery
+          .map(
+            (src, i) => `
+          <button type="button" onclick="document.getElementById('qv-image').src='${src}'" class="w-12 h-14 rounded-xl overflow-hidden border-2 ${
+              i === 0 ? 'border-[#D9776C]' : 'border-white'
+            } shadow-md hover:border-[#D9776C] transition-colors bg-white">
+            <img src="${src}" alt="" class="w-full h-full object-cover" />
+          </button>`
+          )
+          .join('');
+      } else {
+        qvGallery.classList.add('hidden');
+        qvGallery.innerHTML = '';
+      }
+    }
     document.getElementById('qv-category').textContent = `${window.getDesignCode(product)} • ${product.category}`;
     document.getElementById('qv-title').textContent = product.name;
     document.getElementById('qv-price').textContent = formatLKR(getProductPrice(product, quickViewAge));
@@ -938,8 +977,9 @@
           <button onclick="closeQuickView()" aria-label="Close quick view" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center text-[#2B2623] hover:bg-[#2B2623] hover:text-white transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
-          <div class="aspect-[4/5] bg-[#FAF5F0]">
+          <div class="relative aspect-[4/5] bg-[#FAF5F0]">
             <img id="qv-image" src="" alt="" class="w-full h-full object-cover">
+            <div id="qv-gallery" class="hidden absolute bottom-3 left-3 flex gap-2"></div>
           </div>
           <div class="p-6 sm:p-7 flex flex-col justify-between">
             <div>

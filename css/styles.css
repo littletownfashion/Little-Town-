@@ -138,12 +138,18 @@ h1, h2, h3, .font-serif-display {
   }
 }
 
-/* Navbar Glassmorphism on Scroll */
-.nav-scrolled {
-  background-color: rgba(253, 251, 247, 0.92);
+/* Navbar Glassmorphism & Crisp Border */
+#lt-navbar {
+  background-color: rgba(253, 251, 247, 0.96);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 4px 24px -6px rgba(43, 38, 35, 0.08);
+  border-bottom: 1.5px solid #E5D4C9;
+}
+
+.nav-scrolled {
+  background-color: rgba(253, 251, 247, 0.98);
+  border-bottom-color: #DEC8BA;
+  box-shadow: 0 6px 24px -8px rgba(43, 38, 35, 0.12);
 }
 
 /* Cart Badge Pop */
