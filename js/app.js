@@ -172,6 +172,7 @@
   };
 
   const HEART_COUNTS_KEY = 'lt_clothing_heart_counts';
+  const HEARTS_API_URL = 'https://little-town-otp.amilaniranjana5050.workers.dev/hearts';
 
   function getHeartCountsMap() {
     try {
@@ -179,6 +180,18 @@
     } catch {
       return {};
     }
+  }
+
+  async function loadGlobalHearts() {
+    try {
+      const res = await fetch(HEARTS_API_URL);
+      const data = await res.json();
+      if (data && data.hearts && Object.keys(data.hearts).length > 0) {
+        const merged = { ...getHeartCountsMap(), ...data.hearts };
+        localStorage.setItem(HEART_COUNTS_KEY, JSON.stringify(merged));
+        window.dispatchEvent(new CustomEvent('lt:hearts-updated'));
+      }
+    } catch {}
   }
 
   window.getHeartCount = function (productId) {
@@ -223,6 +236,21 @@
       el.textContent = counts[productId];
     });
     window.dispatchEvent(new CustomEvent('lt:hearts-updated'));
+
+    // Sync to global Cloudflare Worker KV so all visitors see the updated heart count
+    fetch(HEARTS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: productId, delta: exists ? -1 : 1 })
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data && data.hearts) {
+          localStorage.setItem(HEART_COUNTS_KEY, JSON.stringify(data.hearts));
+          window.dispatchEvent(new CustomEvent('lt:hearts-updated'));
+        }
+      })
+      .catch(() => {});
   };
 
   // --- Toast Notifications ---
@@ -1487,6 +1515,7 @@
     updateCartUI();
     renderOrderHistory();
     syncCloudOrders('list');
+    loadGlobalHearts();
     initNavbar();
     initScrollReveal();
     initDecemberSnow();

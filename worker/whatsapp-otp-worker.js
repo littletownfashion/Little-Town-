@@ -11,7 +11,7 @@
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type'
 };
 
@@ -49,11 +49,55 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
+
+    const url = new URL(request.url);
+
+    if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '')) {
+      return jsonResponse({
+        ok: true,
+        service: 'Little Town Clothing API',
+        endpoints: ['GET /hearts', 'POST /hearts', 'POST /send-otp', 'POST /verify-otp']
+      });
+    }
+
+    // GLOBAL HEARTS (GET & POST /hearts) — requires KV binding named HEARTS_KV
+    if (url.pathname.endsWith('/hearts')) {
+      const kv = env.HEARTS_KV;
+      if (!kv) {
+        return jsonResponse({ hearts: {}, note: 'Bind HEARTS_KV in Cloudflare Worker Settings' });
+      }
+      let hearts = {};
+      try {
+        hearts = JSON.parse((await kv.get('global_hearts')) || '{}');
+      } catch {
+        hearts = {};
+      }
+      if (request.method === 'GET') {
+        return jsonResponse({ ok: true, hearts });
+      }
+      if (request.method === 'POST') {
+        let body = {};
+        try {
+          body = await request.json();
+        } catch {
+          return jsonResponse({ error: 'Invalid JSON' }, 400);
+        }
+        const id = String(body.id || '').trim();
+        const delta = Number(body.delta || 0);
+        if (!id || (delta !== 1 && delta !== -1)) {
+          return jsonResponse({ error: 'Invalid id or delta' }, 400);
+        }
+        hearts[id] = Math.max(0, Number(hearts[id] || 0) + delta);
+        await kv.put('global_hearts', JSON.stringify(hearts));
+        return jsonResponse({ ok: true, hearts });
+      }
+      return jsonResponse({ error: 'Method not allowed' }, 405);
+    }
+
     if (request.method !== 'POST') {
       return jsonResponse({ error: 'Method not allowed' }, 405);
     }
 
-    const url = new URL(request.url);
     let body = {};
     try {
       body = await request.json();
