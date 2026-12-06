@@ -16,7 +16,30 @@ const STANDARD_AGE_PRICES = {
 
 window.LT_PRODUCTS = [
   {
+    id: 'red-tartan-lace-waist-frock',
+    code: '#09',
+    name: 'Crimson Tartan Lace-Waist Frock',
+    subtitle: 'Classic red tartan with cream lace trim • Up to 3Y: LKR 1,850 | 3–14Y: LKR 2,400',
+    price: 1850,
+    priceRangeLabel: 'LKR 1,850 – 2,400',
+    originalPrice: null,
+    category: 'Festive',
+    ages: STANDARD_AGES,
+    agePrices: STANDARD_AGE_PRICES,
+    ageGroups: ['1-3', '4-6', '7-10'],
+    image: 'images/frock-red-tartan-lace.jpg',
+    fabric: '100% Soft Woven Cotton',
+    color: 'Crimson Tartan & Cream Lace',
+    hot: true,
+    badge: 'Hot Pick',
+    rating: 5.0,
+    reviews: 9,
+    description: 'Sleeveless festive crimson-and-green tartan plaid cotton frock accented with a wide cream crochet lace waistband and full gathered skirt. Priced at LKR 1,850 up to 3 years and LKR 2,400 for 3 to 14 years.',
+    care: 'Machine wash cold on gentle cycle.'
+  },
+  {
     id: 'festive-red-collar-frock',
+    code: '#01',
     name: 'Holiday Gingerbread Red-Collar Frock',
     subtitle: 'Festive cotton print • Up to 3Y: LKR 1,850 | 3–14Y: LKR 2,400',
     price: 1850,
@@ -37,6 +60,7 @@ window.LT_PRODUCTS = [
   },
   {
     id: 'festive-red-bow-strap-frock',
+    code: '#02',
     name: 'Holiday Gingerbread Big-Bow Strap Frock',
     subtitle: 'Festive cotton strap dress • Up to 3Y: LKR 1,850 | 4–12Y: LKR 2,400',
     price: 1850,
@@ -57,6 +81,7 @@ window.LT_PRODUCTS = [
   },
   {
     id: 'red-floral-strap-frock',
+    code: '#03',
     name: 'Scarlet Blossom Cotton Strap Frock',
     subtitle: 'Crisp white cotton with red florals • Up to 3Y: LKR 1,850 | 4–12Y: LKR 2,400',
     price: 1850,
@@ -77,6 +102,7 @@ window.LT_PRODUCTS = [
   },
   {
     id: 'pink-dot-lace-puff-frock',
+    code: '#04',
     name: 'Rosy Polka Lace Puff Frock',
     subtitle: 'Polka-dot puff sleeves & lace trim • Up to 3Y: LKR 1,850 | 4–12Y: LKR 2,400',
     price: 1850,
@@ -97,6 +123,7 @@ window.LT_PRODUCTS = [
   },
   {
     id: 'garden-flutter-cotton-frock',
+    code: '#05',
     name: 'Little Garden Flutter-Sleeve Frock',
     subtitle: 'Playful botanical & butterfly print • Up to 3Y: LKR 1,850 | 4–12Y: LKR 2,400',
     price: 1850,
@@ -117,6 +144,7 @@ window.LT_PRODUCTS = [
   },
   {
     id: 'sunflower-yellow-strap-frock',
+    code: '#06',
     name: 'Sunny Sunflower Cotton Frock',
     subtitle: 'Vibrant sunflower print • Up to 3Y: LKR 1,850 | 4–12Y: LKR 2,400',
     price: 1850,
@@ -137,6 +165,7 @@ window.LT_PRODUCTS = [
   },
   {
     id: 'yellow-gingham-strap-frock',
+    code: '#07',
     name: 'Lemon Gingham Cross-Back Frock',
     subtitle: 'Soft woven yellow check • Up to 3Y: LKR 1,850 | 4–12Y: LKR 2,400',
     price: 1850,
@@ -157,6 +186,7 @@ window.LT_PRODUCTS = [
   },
   {
     id: 'pink-gingham-daisy-frock',
+    code: '#08',
     name: 'Pink Gingham Daisy Puff Frock',
     subtitle: 'Soft pink check & daisy print • Up to 3Y: LKR 1,850 | 4–12Y: LKR 2,400',
     price: 1850,
@@ -176,27 +206,8 @@ window.LT_PRODUCTS = [
     care: 'Machine wash cold on gentle cycle.'
   },
   {
-    id: 'red-tartan-lace-waist-frock',
-    name: 'Crimson Tartan Lace-Waist Frock',
-    subtitle: 'Classic red tartan with cream lace trim • Up to 3Y: LKR 1,850 | 3–14Y: LKR 2,400',
-    price: 1850,
-    priceRangeLabel: 'LKR 1,850 – 2,400',
-    originalPrice: null,
-    category: 'Festive',
-    ages: STANDARD_AGES,
-    agePrices: STANDARD_AGE_PRICES,
-    ageGroups: ['1-3', '4-6', '7-10'],
-    image: 'images/frock-red-tartan-lace.jpg',
-    fabric: '100% Soft Woven Cotton',
-    color: 'Crimson Tartan & Cream Lace',
-    badge: 'Festive New',
-    rating: 5.0,
-    reviews: 9,
-    description: 'Sleeveless festive crimson-and-green tartan plaid cotton frock accented with a wide cream crochet lace waistband and full gathered skirt. Priced at LKR 1,850 up to 3 years and LKR 2,400 for 3 to 14 years.',
-    care: 'Machine wash cold on gentle cycle.'
-  },
-  {
     id: 'black-white-floral-cotton-frock',
+    code: '#10',
     name: 'Midnight Blossom Cotton Frock',
     subtitle: 'Monochrome floral print • Up to 3Y: LKR 1,850 | 3–14Y: LKR 2,400',
     price: 1850,
@@ -217,6 +228,7 @@ window.LT_PRODUCTS = [
   },
   {
     id: 'festive-ricrac-puff-frock',
+    code: '#11',
     name: 'Holiday Gingerbread Ric-Rac Puff Frock',
     subtitle: 'Festive stripe & red ric-rac trim • Up to 3Y: LKR 1,850 | 3–14Y: LKR 2,400',
     price: 1850,
@@ -238,6 +250,7 @@ window.LT_PRODUCTS = [
   },
   {
     id: 'sweet-treats-keyhole-frock',
+    code: '#12',
     name: 'Sweet Treats Keyhole-Back Frock',
     subtitle: 'Cupcake & donut print with keyhole back • Up to 3Y: LKR 1,850 | 3–14Y: LKR 2,400',
     price: 1850,

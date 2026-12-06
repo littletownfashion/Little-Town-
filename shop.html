@@ -207,11 +207,13 @@
             p.name.toLowerCase().includes(q) ||
             p.subtitle.toLowerCase().includes(q) ||
             p.category.toLowerCase().includes(q) ||
-            p.color.toLowerCase().includes(q);
+            p.color.toLowerCase().includes(q) ||
+            (p.code && p.code.toLowerCase().includes(q));
           return matchCat && matchAge && matchPrice && matchSearch;
         });
 
-        if (state.sort === 'price-asc') items.sort((a, b) => a.price - b.price);
+        if (state.sort === 'featured') items = window.getProductsByHearts ? window.getProductsByHearts(items) : items;
+        else if (state.sort === 'price-asc') items.sort((a, b) => a.price - b.price);
         else if (state.sort === 'price-desc') items.sort((a, b) => b.price - a.price);
         else if (state.sort === 'rating') items.sort((a, b) => b.rating - a.rating);
 
@@ -277,6 +279,7 @@
 
       syncFilterButtons();
       applyFilters();
+      window.addEventListener('lt:hearts-updated', applyFilters);
     });
   </script>
 </body>

@@ -372,11 +372,17 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const featuredGrid = document.getElementById('home-featured-grid');
-      if (featuredGrid && window.LT_PRODUCTS) {
-        featuredGrid.innerHTML = window.LT_PRODUCTS
-          .map((p, i) => window.renderProductCard(p, (i % 4) + 1))
-          .join('');
+      function renderHomeFeatured() {
+        if (featuredGrid && window.LT_PRODUCTS) {
+          const ordered = window.getProductsByHearts ? window.getProductsByHearts(window.LT_PRODUCTS) : window.LT_PRODUCTS;
+          featuredGrid.innerHTML = ordered
+            .map((p, i) => window.renderProductCard(p, (i % 4) + 1))
+            .join('');
+          window.initScrollReveal();
+        }
       }
+      renderHomeFeatured();
+      window.addEventListener('lt:hearts-updated', renderHomeFeatured);
 
       const reviewsGrid = document.getElementById('home-reviews-grid');
       const REVIEWS_API = 'https://little-town-otp.amilaniranjana5050.workers.dev/reviews';

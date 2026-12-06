@@ -143,6 +143,8 @@
   window.getDesignCode = function (productOrId) {
     const list = window.LT_PRODUCTS || [];
     const id = typeof productOrId === 'string' ? productOrId : productOrId && productOrId.id;
+    const prod = typeof productOrId === 'object' && productOrId ? productOrId : list.find((p) => p.id === id);
+    if (prod && prod.code) return prod.code;
     const idx = list.findIndex((p) => p.id === id);
     const num = idx >= 0 ? idx + 1 : 1;
     return '#' + String(num).padStart(2, '0');
@@ -169,17 +171,42 @@
     }
   };
 
+  const HEART_COUNTS_KEY = 'lt_clothing_heart_counts';
+
+  function getHeartCountsMap() {
+    try {
+      return JSON.parse(localStorage.getItem(HEART_COUNTS_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  window.getHeartCount = function (productId) {
+    const map = getHeartCountsMap();
+    return Number(map[productId] || 0);
+  };
+
+  window.getProductsByHearts = function (products) {
+    const list = [...(products || window.LT_PRODUCTS || [])];
+    return list.sort((a, b) => window.getHeartCount(b.id) - window.getHeartCount(a.id));
+  };
+
   window.toggleWishlist = function (productId, btnEl) {
     let list = getWishlist();
     const exists = list.includes(productId);
+    const counts = getHeartCountsMap();
+    const current = Number(counts[productId] || 0);
     if (exists) {
       list = list.filter((id) => id !== productId);
-      showToast('Removed from saved favourites', 'info');
+      counts[productId] = Math.max(0, current - 1);
+      showToast('Removed heart', 'info');
     } else {
       list.push(productId);
-      showToast('Saved to your favourites ♥', 'success');
+      counts[productId] = current + 1;
+      showToast('Heart saved ♥', 'success');
     }
     localStorage.setItem(WISHLIST_KEY, JSON.stringify(list));
+    localStorage.setItem(HEART_COUNTS_KEY, JSON.stringify(counts));
     document.querySelectorAll(`[data-wishlist-btn="${productId}"]`).forEach((btn) => {
       const icon = btn.querySelector('svg');
       if (!exists) {
@@ -192,6 +219,10 @@
         if (icon) icon.setAttribute('fill', 'none');
       }
     });
+    document.querySelectorAll(`[data-heart-count="${productId}"]`).forEach((el) => {
+      el.textContent = counts[productId];
+    });
+    window.dispatchEvent(new CustomEvent('lt:hearts-updated'));
   };
 
   // --- Toast Notifications ---
@@ -463,23 +494,26 @@
           <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5">
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide bg-[#2B2623] text-white shadow-sm">${designCode}</span>
             ${
-              altImage
-                ? `<button type="button" onclick="toggleCardPhoto(event, '${product.id}')" title="Switch photo" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-[#2B2623] shadow-sm backdrop-blur-sm hover:bg-[#D9776C] hover:text-white transition-colors"><span data-card-photo-label="${product.id}">1/2</span> ↻</button>`
-                : product.badge
-                  ? `<span class="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-white/95 text-[#2B2623] shadow-sm backdrop-blur-sm">${product.badge}</span>`
-                  : ''
+              product.hot
+                ? `<span class="fire-badge px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase shadow-md">🔥 ${product.badge || 'Hot'}</span>`
+                : altImage
+                  ? `<button type="button" onclick="toggleCardPhoto(event, '${product.id}')" title="Switch photo" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-[#2B2623] shadow-sm backdrop-blur-sm hover:bg-[#D9776C] hover:text-white transition-colors"><span data-card-photo-label="${product.id}">1/2</span> ↻</button>`
+                  : product.badge
+                    ? `<span class="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-white/95 text-[#2B2623] shadow-sm backdrop-blur-sm">${product.badge}</span>`
+                    : ''
             }
           </div>
           <button
             data-wishlist-btn="${product.id}"
             onclick="toggleWishlist('${product.id}', this)"
             aria-label="Save to favourites"
-            class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm transition-transform hover:scale-110 ${
-              isSaved ? 'text-[#D9776C]' : 'text-[#2B2623]/70'
+            class="absolute top-3.5 right-3.5 h-8 px-2.5 rounded-full bg-white/95 backdrop-blur-sm flex items-center gap-1 shadow-sm transition-transform hover:scale-105 ${
+              isSaved ? 'text-[#D9776C]' : 'text-[#2B2623]/75'
             }">
-            <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 shrink-0" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
             </svg>
+            <span data-heart-count="${product.id}" class="text-[11px] font-bold leading-none">${window.getHeartCount(product.id)}</span>
           </button>
 
           <!-- Quick Actions (always visible on mobile, slide-up on desktop hover) -->
