@@ -491,30 +491,6 @@
                 : ''
             }
           </a>
-          <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5">
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide bg-[#2B2623] text-white shadow-sm">${designCode}</span>
-            ${
-              product.hot
-                ? `<span class="fire-badge px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase shadow-md">🔥 ${product.badge || 'Hot'}</span>`
-                : altImage
-                  ? `<button type="button" onclick="toggleCardPhoto(event, '${product.id}')" title="Switch photo" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-[#2B2623] shadow-sm backdrop-blur-sm hover:bg-[#D9776C] hover:text-white transition-colors"><span data-card-photo-label="${product.id}">1/2</span> ↻</button>`
-                  : product.badge
-                    ? `<span class="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-white/95 text-[#2B2623] shadow-sm backdrop-blur-sm">${product.badge}</span>`
-                    : ''
-            }
-          </div>
-          <button
-            data-wishlist-btn="${product.id}"
-            onclick="toggleWishlist('${product.id}', this)"
-            aria-label="Save to favourites"
-            class="absolute top-3.5 right-3.5 h-8 px-2.5 rounded-full bg-white/95 backdrop-blur-sm flex items-center gap-1 shadow-sm transition-transform hover:scale-105 ${
-              isSaved ? 'text-[#D9776C]' : 'text-[#2B2623]/75'
-            }">
-            <svg class="w-4 h-4 shrink-0" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-            </svg>
-            <span data-heart-count="${product.id}" class="text-[11px] font-bold leading-none">${window.getHeartCount(product.id)}</span>
-          </button>
 
           <!-- Quick Actions (always visible on mobile, slide-up on desktop hover) -->
           <div class="card-actions absolute inset-x-2 sm:inset-x-3 bottom-2 sm:bottom-3 flex gap-1.5 sm:gap-2">
@@ -539,20 +515,50 @@
             <p class="hidden sm:block text-xs text-[#7A6F67] mt-1 line-clamp-1">${product.subtitle}</p>
           </div>
 
-          <div class="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-[#F4ECE6] flex items-center justify-between gap-1">
-            <div class="flex items-baseline gap-1.5 flex-wrap">
-              <span class="text-xs sm:text-base font-bold text-[#2B2623]">${
-                product.priceRangeLabel ? product.priceRangeLabel : formatLKR(product.price)
-              }</span>
-              ${
-                product.originalPrice
-                  ? `<span class="text-xs text-[#A3968D] line-through">${formatLKR(product.originalPrice)}</span>`
-                  : ''
-              }
+          <div class="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-[#F4ECE6] space-y-2.5">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-baseline gap-1.5 flex-wrap">
+                <span class="text-xs sm:text-base font-bold text-[#2B2623]">${
+                  product.priceRangeLabel ? product.priceRangeLabel : formatLKR(product.price)
+                }</span>
+                ${
+                  product.originalPrice
+                    ? `<span class="text-xs text-[#A3968D] line-through">${formatLKR(product.originalPrice)}</span>`
+                    : ''
+                }
+              </div>
+              <div class="flex items-center gap-1 text-xs font-medium text-[#7A6F67]">
+                <svg class="w-3.5 h-3.5 text-[#E5A93B]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <span>${product.rating.toFixed(1)}</span>
+              </div>
             </div>
-            <div class="flex items-center gap-1 text-xs font-medium text-[#7A6F67]">
-              <svg class="w-3.5 h-3.5 text-[#E5A93B]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-              <span>${product.rating.toFixed(1)}</span>
+
+            <!-- Bottom Badges & Heart Row -->
+            <div class="flex items-center justify-between gap-1.5 pt-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold tracking-wide bg-[#2B2623] text-white">${designCode}</span>
+                ${
+                  product.hot
+                    ? `<span class="fire-badge px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold tracking-wide uppercase">🔥 ${product.badge || 'Hot'}</span>`
+                    : altImage
+                      ? `<button type="button" onclick="toggleCardPhoto(event, '${product.id}')" title="Switch photo" class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-[#FAF0EC] text-[#2B2623] hover:bg-[#D9776C] hover:text-white transition-colors"><span data-card-photo-label="${product.id}">1/2</span> ↻</button>`
+                      : product.badge
+                        ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide uppercase bg-[#FAF0EC] text-[#2B2623]">${product.badge}</span>`
+                        : ''
+                }
+              </div>
+              <button
+                data-wishlist-btn="${product.id}"
+                onclick="toggleWishlist('${product.id}', this)"
+                aria-label="Save to favourites"
+                class="h-7 px-2.5 rounded-full bg-[#FAF6F2] border border-[#EFE6DF] flex items-center gap-1 transition-transform hover:scale-105 shrink-0 ${
+                  isSaved ? 'text-[#D9776C]' : 'text-[#2B2623]/75'
+                }">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+                <span data-heart-count="${product.id}" class="text-[11px] font-bold leading-none">${window.getHeartCount(product.id)}</span>
+              </button>
             </div>
           </div>
         </div>
