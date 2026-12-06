@@ -196,7 +196,9 @@
 
   window.getHeartCount = function (productId) {
     const map = getHeartCountsMap();
-    return Number(map[productId] || 0);
+    const count = Number(map[productId] || 0);
+    if (count === 0 && getWishlist().includes(productId)) return 1;
+    return count;
   };
 
   window.getProductsByHearts = function (products) {
@@ -269,7 +271,7 @@
     })
       .then((r) => r.json())
       .then((data) => {
-        if (data && data.hearts) {
+        if (data && data.ok && data.hearts) {
           localStorage.setItem(HEART_COUNTS_KEY, JSON.stringify(data.hearts));
           window.dispatchEvent(new CustomEvent('lt:hearts-updated'));
         }
