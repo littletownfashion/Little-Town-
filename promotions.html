@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promotions & Bundle Offers — Little Town Clothing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="page-enter bg-[#FDFBF7] text-[#2B2623]">
+
+  <!-- Top Bar -->
+  <div class="bg-[#2B2623] text-[#FDFBF7] text-[11px] sm:text-xs py-2 overflow-hidden tracking-wide">
+    <div class="marquee-track gap-12 whitespace-nowrap">
+      <span>✨ Cuteness with Clothing • 3+ Free Courier • 5+ Rs. 800 Off • 7+ Free 8th Frock • 10+ Wholesale Rs. 1,400</span>
+      <span>✨ Full Lining & High-Quality Soft Materials • Open 24 Hours • Athurugiriya, Sri Lanka</span>
+      <span>✨ Cuteness with Clothing • 3+ Free Courier • 5+ Rs. 800 Off • 7+ Free 8th Frock • 10+ Wholesale Rs. 1,400</span>
+      <span>✨ Full Lining & High-Quality Soft Materials • Open 24 Hours • Athurugiriya, Sri Lanka</span>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header id="lt-navbar" class="sticky top-0 z-50 transition-all duration-300 border-b border-[#EFE6DF]/70 bg-[#FDFBF7]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-[#FAF0EC] border border-[#EEDAD3] flex items-center justify-center text-[#D9776C]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8L12 3z"/></svg>
+        </div>
+        <div>
+          <span class="font-serif-display text-xl font-bold tracking-tight text-[#2B2623] block leading-none">Little Town</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-[#8C7E75] font-semibold">Clothing</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
+        <a href="index.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Home</a>
+        <a href="shop.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Shop Frocks</a>
+        <a href="promotions.html" class="text-[#D9776C] font-semibold">Promotions</a>
+        <a href="about.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Our Story</a>
+        <a href="contact.html" class="text-[#2B2623]/80 hover:text-[#D9776C] transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openSizeGuide()" class="hidden sm:inline-flex px-3.5 py-2 rounded-full text-xs font-semibold text-[#6E625B] hover:bg-[#FAF0EC]">Size Guide</button>
+        <button onclick="openCart()" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#2B2623] text-white text-xs font-semibold hover:bg-[#D9776C] transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span>Bag</span>
+          <span class="lt-cart-count hidden px-1.5 py-0.5 rounded-full bg-[#D9776C] text-white text-[10px] font-bold leading-none">0</span>
+        </button>
+        <button id="lt-mobile-menu-btn" aria-label="Menu" class="md:hidden w-10 h-10 rounded-full bg-[#FAF0EC] flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="lt-mobile-menu" class="hidden md:hidden bg-[#FDFBF7] border-t border-[#EFE6DF] px-6 py-4 space-y-3 text-sm font-medium">
+      <a href="index.html" class="block">Home</a>
+      <a href="shop.html" class="block">Shop Frocks</a>
+      <a href="promotions.html" class="block text-[#D9776C] font-semibold">Promotions</a>
+      <a href="about.html" class="block">Our Story</a>
+      <a href="contact.html" class="block">Contact</a>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="relative overflow-hidden py-12 sm:py-16 bg-[#FAF0EC]/70 border-b border-[#EFE6DF]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4 reveal">
+      <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#EEDAD3] text-xs font-semibold text-[#D9776C] shadow-xs">
+        <span class="w-2 h-2 rounded-full bg-[#D9776C] animate-ping"></span>
+        <span>Ongoing Bundle & Wholesale Discounts</span>
+      </span>
+      <h1 class="font-serif-display text-4xl sm:text-5xl font-bold text-[#2B2623]">
+        Save More on Every <span class="italic font-medium text-[#D9776C]">Bundle</span>
+      </h1>
+      <p class="text-sm sm:text-base text-[#6E625B] max-w-xl mx-auto">
+        All discounts apply automatically inside your bag—no coupon code needed! Mix &amp; match any designs from 6M to 14Y.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3 Animated Promotional Discount Cards -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+    <div class="grid md:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Card 1: 3+ Free Courier -->
+      <div class="reveal reveal-delay-1 group relative bg-white rounded-[2rem] border border-[#EFE6DF] p-7 sm:p-8 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 flex flex-col justify-between overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-36 h-36 bg-[#EDF3F0] rounded-full blur-2xl opacity-80 group-hover:scale-125 transition-transform duration-500"></div>
+        <div class="relative space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-3.5 py-1 rounded-full bg-[#EDF3F0] text-[#7A9A8B] text-xs font-bold uppercase tracking-wider">Tier 01</span>
+            <span class="animate-float-gentle text-2xl">🚚</span>
+          </div>
+          <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#2B2623]">3+ Frocks</h2>
+          <p class="text-2xl font-extrabold text-[#7A9A8B]">FREE Courier</p>
+          <p class="text-sm text-[#6E625B] leading-relaxed">
+            Save <strong>LKR 400</strong> on islandwide delivery! Order any 3 or more frocks and your courier fee drops to zero automatically.
+          </p>
+        </div>
+        <a href="shop.html" class="relative mt-6 inline-flex items-center justify-center w-full py-3.5 rounded-full bg-[#FAF6F2] text-[#2B2623] text-sm font-semibold group-hover:bg-[#7A9A8B] group-hover:text-white transition-colors">
+          Pick 3 Frocks →
+        </a>
+      </div>
+
+      <!-- Card 2: 5+ Rs. 800 Discount -->
+      <div class="reveal reveal-delay-2 group relative bg-[#2B2623] text-white rounded-[2rem] border border-[#2B2623] p-7 sm:p-8 shadow-xl hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 flex flex-col justify-between overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-40 h-40 bg-[#D9776C]/30 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500"></div>
+        <div class="relative space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="fire-badge px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">🔥 Most Popular</span>
+            <span class="animate-float-slow text-2xl">🎉</span>
+          </div>
+          <h2 class="font-serif-display text-2xl sm:text-3xl font-bold">5+ Frocks</h2>
+          <p class="text-2xl font-extrabold text-[#E8998D]">LKR 800 OFF</p>
+          <p class="text-sm text-[#D6C7BE] leading-relaxed">
+            Get an instant <strong>LKR 800 bundle discount</strong> PLUS <strong>Free Courier</strong> (total LKR 1,200 saved!) when you buy 5 or more frocks.
+          </p>
+        </div>
+        <a href="shop.html" class="relative mt-6 inline-flex items-center justify-center w-full py-3.5 rounded-full bg-[#D9776C] text-white text-sm font-semibold hover:bg-white hover:text-[#2B2623] transition-colors">
+          Claim Rs. 800 Off →
+        </a>
+      </div>
+
+      <!-- Card 3: 7+ Free 8th Frock -->
+      <div class="reveal reveal-delay-3 group relative bg-white rounded-[2rem] border border-[#EFE6DF] p-7 sm:p-8 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 flex flex-col justify-between overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-36 h-36 bg-[#FAF0EC] rounded-full blur-2xl opacity-90 group-hover:scale-125 transition-transform duration-500"></div>
+        <div class="relative space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-3.5 py-1 rounded-full bg-[#FAF0EC] text-[#D9776C] text-xs font-bold uppercase tracking-wider">Gift Tier</span>
+            <span class="animate-float-gentle text-2xl">🎁</span>
+          </div>
+          <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#2B2623]">7+ Frocks</h2>
+          <p class="text-2xl font-extrabold text-[#D9776C]">1 FREE Frock</p>
+          <p class="text-sm text-[#6E625B] leading-relaxed">
+            Order 7 frocks and unlock your <strong>8th Frock FREE</strong>—choose any design &amp; age right inside your bag, plus Rs. 800 off &amp; Free Courier!
+          </p>
+        </div>
+        <a href="shop.html" class="relative mt-6 inline-flex items-center justify-center w-full py-3.5 rounded-full bg-[#FAF6F2] text-[#2B2623] text-sm font-semibold group-hover:bg-[#D9776C] group-hover:text-white transition-colors">
+          Unlock Free Frock →
+        </a>
+      </div>
+    </div>
+
+    <!-- Wholesale VIP Banner (10+ Frocks) -->
+    <div class="reveal bg-[#FAF0EC] border border-[#EEDAD3] rounded-[2rem] p-7 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="space-y-2 text-center md:text-left">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#D9776C]">Wholesale &amp; Reseller Offer</span>
+        <h3 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#2B2623]">Buying 10+ Frocks? Flat LKR 1,400 Each!</h3>
+        <p class="text-sm text-[#6E625B]">Every frock (any age 6M–14Y) automatically drops to <strong>LKR 1,400</strong> with <strong>Free Islandwide Courier</strong>.</p>
+      </div>
+      <a href="shop.html" class="shrink-0 px-8 py-4 rounded-full bg-[#2B2623] text-white text-sm font-semibold hover:bg-[#D9776C] transition-colors shadow-lg">
+        Shop Wholesale →
+      </a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#2B2623] text-[#D6C7BE] pt-12 pb-8 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8C7E75]">
+      <p class="font-serif-display text-base text-white font-semibold">Little Town Clothing</p>
+      <div class="flex flex-wrap justify-center gap-6">
+        <a href="index.html" class="hover:text-white">Home</a>
+        <a href="shop.html" class="hover:text-white">Shop</a>
+        <a href="promotions.html" class="hover:text-white">Promotions</a>
+        <a href="about.html" class="hover:text-white">Our Story</a>
+        <a href="contact.html" class="hover:text-white">Contact</a>
+      </div>
+      <p>© 2026 Little Town Clothing</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
