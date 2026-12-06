@@ -204,6 +204,30 @@
     return list.sort((a, b) => window.getHeartCount(b.id) - window.getHeartCount(a.id));
   };
 
+  window.reorderGridByHearts = function (gridEl) {
+    if (!gridEl) return;
+    const cards = Array.from(gridEl.children);
+    if (cards.length === 0) return;
+    cards.forEach((card) => {
+      const id = card.getAttribute('data-product-id');
+      if (!id) return;
+      const countEl = card.querySelector(`[data-heart-count="${id}"]`);
+      if (countEl) countEl.textContent = window.getHeartCount(id);
+    });
+    const orderIndex = new Map((window.LT_PRODUCTS || []).map((p, idx) => [p.id, idx]));
+    const sorted = [...cards].sort((a, b) => {
+      const idA = a.getAttribute('data-product-id');
+      const idB = b.getAttribute('data-product-id');
+      const diff = window.getHeartCount(idB) - window.getHeartCount(idA);
+      if (diff !== 0) return diff;
+      return (orderIndex.get(idA) ?? 0) - (orderIndex.get(idB) ?? 0);
+    });
+    const changed = sorted.some((el, idx) => el !== cards[idx]);
+    if (changed) {
+      sorted.forEach((el) => gridEl.appendChild(el));
+    }
+  };
+
   window.toggleWishlist = function (productId, btnEl) {
     let list = getWishlist();
     const exists = list.includes(productId);
@@ -223,12 +247,12 @@
     document.querySelectorAll(`[data-wishlist-btn="${productId}"]`).forEach((btn) => {
       const icon = btn.querySelector('svg');
       if (!exists) {
-        btn.classList.add('text-[#D9776C]', 'bg-white');
-        btn.classList.remove('text-[#2B2623]/70');
+        btn.classList.add('text-[#D9776C]');
+        btn.classList.remove('text-[#2B2623]/75');
         if (icon) icon.setAttribute('fill', 'currentColor');
       } else {
         btn.classList.remove('text-[#D9776C]');
-        btn.classList.add('text-[#2B2623]/70');
+        btn.classList.add('text-[#2B2623]/75');
         if (icon) icon.setAttribute('fill', 'none');
       }
     });
@@ -509,7 +533,7 @@
     const altImage = product.gallery && product.gallery.length > 1 ? product.gallery[1] : null;
 
     return `
-      <article class="product-card reveal ${delayClass} group relative bg-white rounded-3xl border border-[#EFE6DF] overflow-hidden flex flex-col">
+      <article data-product-id="${product.id}" class="product-card reveal ${delayClass} group relative bg-white rounded-3xl border border-[#EFE6DF] overflow-hidden flex flex-col">
         <div class="relative aspect-[4/5] bg-[#FAF5F0] overflow-hidden">
           <a href="product.html?id=${product.id}" class="block w-full h-full relative">
             <img src="${product.image}" alt="${product.name}" loading="lazy" class="product-img w-full h-full object-cover">

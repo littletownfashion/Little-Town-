@@ -382,7 +382,9 @@
         }
       }
       renderHomeFeatured();
-      window.addEventListener('lt:hearts-updated', renderHomeFeatured);
+      window.addEventListener('lt:hearts-updated', () => {
+        if (window.reorderGridByHearts) window.reorderGridByHearts(featuredGrid);
+      });
 
       const reviewsGrid = document.getElementById('home-reviews-grid');
       const REVIEWS_API = 'https://little-town-otp.amilaniranjana5050.workers.dev/reviews';
