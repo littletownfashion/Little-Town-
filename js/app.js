@@ -215,11 +215,6 @@
 
   // --- Cart Operations ---
   window.addToCart = function (productId, age = null, qty = 1) {
-    if (!getCurrentUser()) {
-      showToast('Please sign in with your email first to add items & order', 'info');
-      openAccountModal();
-      return;
-    }
     const product = (window.LT_PRODUCTS || []).find((p) => p.id === productId);
     if (!product) return;
     const selectedAge = age || product.ages[0];
@@ -806,6 +801,36 @@
     if (!win) window.location.href = waUrl;
   };
 
+  window.quickWhatsAppOrder = function () {
+    const cart = getCart();
+    if (cart.length === 0) return;
+    const { totalCount, isWholesale, rawSubtotal, subtotal, discount, courier, total } = calculateCartTotals(cart);
+    const wholesaleSavings = isWholesale ? Math.max(0, rawSubtotal - subtotal) : 0;
+    const shownDiscount = isWholesale ? wholesaleSavings : discount;
+    const lines = cart
+      .map((i) => `• ${window.getDesignCode(i.id)} ${i.name} (${i.age}) x${i.qty} — ${formatLKR((isWholesale ? 1400 : i.price) * i.qty)}`)
+      .join('\n');
+    const gift = window.getFreeGift();
+    const giftProd = (window.LT_PRODUCTS || []).find((p) => p.id === gift.id);
+    const giftLine =
+      !isWholesale && totalCount >= 7 && giftProd
+        ? `🎁 FREE 8th Frock: ${window.getDesignCode(giftProd)} ${giftProd.name} (${gift.age}) — FREE`
+        : null;
+    const extra = [
+      isWholesale ? `Wholesale Rate (10+): LKR 1,400/frock` : null,
+      giftLine,
+      shownDiscount > 0 ? `Discount: -${formatLKR(shownDiscount)}` : null,
+      `Courier Charge: ${courier === 0 ? 'FREE (3+ frocks)' : formatLKR(courier)}`
+    ]
+      .filter(Boolean)
+      .join('\n');
+    const summary = `Hello Little Town Clothing! I'd like to order:\n\n${lines}\n\nSubtotal: ${formatLKR(subtotal)}\n${extra}\n*Total: ${formatLKR(total)}*`;
+    if (navigator.clipboard) navigator.clipboard.writeText(summary).catch(() => {});
+    const waUrl = `https://wa.me/94761212682?text=${encodeURIComponent(summary)}`;
+    const win = window.open(waUrl, '_blank', 'noopener');
+    if (!win) window.location.href = waUrl;
+  };
+
   window.resendOrderWhatsApp = function (orderId) {
     const order = getOrderHistory().find((o) => o.id === orderId);
     if (!order) return;
@@ -940,10 +965,13 @@
           <div id="lt-cart-actions-wrap" class="space-y-2">
             <p class="text-[11px] text-[#8C7E75]">3+ Free Courier • 5+ Rs. 800 Off • 7+ Free Frock • 10+ Wholesale</p>
             <div class="flex gap-2">
-              <button type="button" onclick="clearBag()" class="px-4 py-3.5 rounded-full bg-[#FAF0EC] text-[#6E625B] text-xs font-semibold hover:bg-[#EFE6DF] transition-colors">
+              <button type="button" onclick="clearBag()" class="px-3.5 py-3.5 rounded-full bg-[#FAF0EC] text-[#6E625B] text-xs font-semibold hover:bg-[#EFE6DF] transition-colors">
                 Clear
               </button>
-              <button type="button" onclick="toggleCheckoutForm(true)" class="flex-1 py-3.5 rounded-full bg-[#D9776C] text-white font-semibold text-sm shadow-lg shadow-[#D9776C]/25 hover:bg-[#C66358] transition-all flex items-center justify-center gap-2">
+              <button type="button" onclick="quickWhatsAppOrder()" class="flex-1 py-3.5 rounded-full bg-[#2B2623] text-white font-semibold text-xs sm:text-sm hover:bg-[#7A9A8B] transition-colors">
+                WhatsApp Order
+              </button>
+              <button type="button" onclick="toggleCheckoutForm(true)" class="flex-1 py-3.5 rounded-full bg-[#D9776C] text-white font-semibold text-xs sm:text-sm shadow-lg shadow-[#D9776C]/25 hover:bg-[#C66358] transition-all flex items-center justify-center gap-1.5">
                 <span>Submit Order</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </button>
@@ -1246,8 +1274,8 @@
     const btn = document.getElementById('lt-account-btn');
     const bagBtn = document.querySelector('button[onclick="openCart()"]');
     if (bagBtn) {
-      bagBtn.classList.toggle('hidden', !user);
-      bagBtn.classList.toggle('inline-flex', Boolean(user));
+      bagBtn.classList.remove('hidden');
+      bagBtn.classList.add('inline-flex');
     }
     if (!btn) return;
     if (user) {
